@@ -43,10 +43,10 @@ The Pages deployment serves the frontend. To enable sign-in and the farmer works
 | Leaf scanner | `/detection/predict` |
 | Farms and crops | `/farms`, `/farms/{id}`, `/crops`, `/crops/{id}` |
 | 3D field | `/farms`, `/field/zones`, `/field/alerts`, `/field/alerts/{id}/acknowledgement` |
-| Weather | `/weather` using stored farm coordinates |
+| Weather | Public Open-Meteo forecast and city search, with saved farm coordinates available to signed-in users |
 | Treatment center | `/diseases`, `/treatments?disease_id=…` |
 | Farming assistant | `/chatbot/messages`, `/chatbot/messages/{id}` |
 
-The 3D page offers a clearly labeled demo scene and an illustrative layout for real account zones. The scanner displays only server responses and explains model unavailability or abstention. A classifier artifact is needed for real predictions. Scan thumbnails require an authenticated image-delivery endpoint. Password recovery, rainfall probability, calculated weather risk, free-form and translated assistant replies, and structured treatment guidance fields require further backend support.
+The 3D page offers a clearly labeled demo scene and an illustrative layout for real account zones. The scanner displays only server responses and explains model unavailability or abstention. A classifier artifact is needed for real predictions. Scan thumbnails require an authenticated image-delivery endpoint. Password recovery, calculated agricultural risk, free-form and translated assistant replies, and structured treatment guidance fields require further backend support. Weather is available without an account. Allow browser location access or search for a city to see current conditions, precipitation probability, and a three-day forecast.
 
 To exercise the integration, register and sign in, create a farm with coordinates, add a crop, and open its weather page. Upload a JPEG or PNG to the scanner and verify the API result or explicit model-unavailable state. Test scan details, deletion, and account separation with two users. Open the 3D demo and verify zone selection and reset with pointer, touch, and keyboard controls. Check the browser console at desktop and mobile widths.

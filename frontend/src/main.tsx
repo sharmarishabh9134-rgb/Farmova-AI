@@ -36,7 +36,7 @@ function App() {
     <Route path="/forgot-password" element={<AuthPage key="forgot" mode="forgot" />} />
     <Route path="/app" element={<Shell />}>
       <Route index element={<Overview />} /><Route path="scanner" element={<Scanner />} /><Route path="farms" element={<AccountOnly><Farms /></AccountOnly>} />
-      <Route path="field" element={<Field />} /><Route path="weather" element={<AccountOnly><Weather /></AccountOnly>} /><Route path="treatments" element={<Treatments />} />
+      <Route path="field" element={<Field />} /><Route path="weather" element={<Weather />} /><Route path="treatments" element={<Treatments />} />
       <Route path="assistant" element={<AccountOnly><Assistant /></AccountOnly>} /><Route path="history" element={<AccountOnly><History /></AccountOnly>} /><Route path="history/:scanId" element={<AccountOnly><History /></AccountOnly>} />
       <Route path="profile" element={<AccountOnly><Account key="profile" /></AccountOnly>} /><Route path="settings" element={<AccountOnly><Account key="settings" settings /></AccountOnly>} />
       <Route path="*" element={<Empty title="Workspace page not found" action={<Link to="/app">Back to overview</Link>} />} />
