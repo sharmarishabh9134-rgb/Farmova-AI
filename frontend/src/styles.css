@@ -308,6 +308,10 @@ th { color: var(--muted); }
 .field-scene-help { position: absolute; left: 12px; bottom: 11px; padding: 7px 10px; border: 1px solid #ffffffa8; border-radius: 8px; background: #fffffff0; color: #3d5b47; font-size: 11px; font-weight: 650; pointer-events: none; }
 .field-zone-label { display: inline-block; max-width: 135px; padding: 4px 8px; border: 1px solid #ffffffbd; border-radius: 6px; background: #143b2dcc; color: white; font: 650 10px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 8px #102b1a35; }
 .field-zone-panel { min-height: 230px; }
+.field-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 17px; }
+.field-stats > div { display: grid; gap: 7px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: #f8faf6; }
+.field-stats dt { font-size: 12px; }
+.field-stats dd { text-align: left; color: var(--forest); font-size: 19px; }
 .field-zone-note { margin-top: 20px; padding: 11px 12px; border-radius: 9px; background: #f2f7ef; color: var(--muted); font-size: 12px; }
 .market-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
 .market-filters label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 650; }
@@ -400,6 +404,7 @@ th { color: var(--muted); }
   .resource-grid { grid-template-columns: 1fr; }
   .field-layout { grid-template-columns: 1fr; }
   .field-scene { height: clamp(340px, 70vw, 490px); }
+  .field-stats { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .microphone-button.recording, .sound-wave i { animation: none; }

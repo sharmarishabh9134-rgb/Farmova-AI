@@ -7,6 +7,16 @@ import { useLanguage } from '../i18n'
 
 const plots = ['Orchard', 'Vegetable beds', 'Cover crops', 'Greenhouse rows', 'Market garden', 'Nursery'] as const
 type Plot = typeof plots[number]
+type PlantUnit = 'trees' | 'plants' | 'seedlings'
+
+const demoStats: Record<Plot, { count: number; unit: PlantUnit; area: number }> = {
+  Orchard: { count: 9, unit: 'trees', area: 11.8 },
+  'Vegetable beds': { count: 42, unit: 'plants', area: 11.8 },
+  'Cover crops': { count: 42, unit: 'plants', area: 11.8 },
+  'Greenhouse rows': { count: 36, unit: 'plants', area: 11.8 },
+  'Market garden': { count: 42, unit: 'plants', area: 11.8 },
+  Nursery: { count: 42, unit: 'seedlings', area: 11.8 },
+}
 
 const zones: { name: Plot; position: [number, number]; color: string }[] = [
   { name: 'Orchard', position: [-3.05, 3.25], color: '#759b54' },
@@ -48,6 +58,14 @@ function Zone({ name, position, color, selected, onSelect, label }: {
         <mesh position={[0, .58, 0]} castShadow><boxGeometry args={[3.85, 1.12, .78]} /><meshStandardMaterial color="#bed8b8" transparent opacity={.36} roughness={.4} /></mesh>
         {[-1.9, -1.1, -.3, .5, 1.3, 1.9].map((post, j) => <mesh key={j} position={[post, .58, 0]}><boxGeometry args={[.035, 1.18, .035]} /><meshStandardMaterial color="#d6e5c9" /></mesh>)}
         <mesh position={[0, 1.16, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[.04, .04, 3.95, 6, 1, false, 0, Math.PI]} /><meshStandardMaterial color="#d6e5c9" /></mesh>
+        {Array.from({ length: 12 }, (_, plant) => {
+          const x = -1.45 + (plant % 6) * .58
+          const z = plant < 6 ? -.19 : .19
+          return <group key={plant} position={[x, .4, z]}>
+            <mesh position={[0, .13, 0]} castShadow><cylinderGeometry args={[.025, .035, .25, 5]} /><meshStandardMaterial color="#457d3c" /></mesh>
+            <mesh position={[0, .28, 0]} castShadow><icosahedronGeometry args={[.14, 0]} /><meshStandardMaterial color="#69a94e" roughness={.95} /></mesh>
+          </group>
+        })}
       </group>)
     ) : (
       cropRows.map(i => <group key={i} position={[-1.91 + i * .63, .4, 0]}>
@@ -115,7 +133,13 @@ export default function Field() {
         <div className="suggestions" aria-label={t('Select zone')}>{plots.map(plot => <button aria-pressed={plot === selected} className="tag" key={plot} onClick={() => setSelected(plot)}>{t(plot)}</button>)}</div>
       </section>
       <section className="panel field-zone-panel"><header className="panel-head"><h2>{t('Zone information')}</h2></header>
-        {current ? <><h3>{current}</h3><p>{t('Demo zone · No measured crop health.')}</p><p className="field-zone-note">{t('This 3D layout is illustrative. It does not represent measured farm boundaries or live crop conditions.')}</p></> : <Empty title="Select a zone" description="Click any plot in the 3D view or choose a zone below it." />}
+        {current && selected ? <><h3>{current}</h3><p>{t('Demo zone · No measured crop health.')}</p>
+          <dl className="field-stats">
+            <div><dt>{t('Illustrative plant count')}</dt><dd>{demoStats[selected].count} {t(demoStats[selected].unit)}</dd></div>
+            <div><dt>{t('Approximate plot area')}</dt><dd>~{demoStats[selected].area} m²</dd></div>
+          </dl>
+          <p className="field-zone-note">{t('Sample planning figures only. Plant counts and plot area are illustrative, not measured farm data.')}</p>
+        </> : <Empty title="Select a zone" description="Click any plot in the 3D view or choose a zone below it." />}
       </section>
     </div>
   </>
