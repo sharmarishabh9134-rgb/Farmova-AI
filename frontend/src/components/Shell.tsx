@@ -22,8 +22,8 @@ export default function Shell() {
   const [open, setOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const location = useLocation()
-  const { signOut, token } = useAuth()
-  const profile = useResource<Profile>(token ? '/farmers/me' : null)
+  const { signOut } = useAuth()
+  const profile = useResource<Profile>('/farmers/me')
   const { language, setLanguage, t } = useLanguage()
   useEffect(() => { setOpen(false) }, [location.pathname])
   useEffect(() => {
@@ -35,8 +35,8 @@ export default function Shell() {
     {open && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />}
     <aside className={`sidebar ${open ? 'open' : ''}`} id="workspace-navigation">
       <Brand dark />
-      <nav aria-label="Workspace">{links.filter(([, path]) => token || !['profile', 'settings'].includes(path)).map(([label, path, Icon]) => <NavLink className="workspace-link" title={t(label)} aria-label={t(label)} to={path ? `/app/${path}` : '/app'} end={!path} key={label}><Icon size={19} /><span>{t(label)}</span></NavLink>)}</nav>
-      {token && <button disabled={loggingOut} className="workspace-link logout" title={t('Sign out')} onClick={async () => { setLoggingOut(true); try { await signOut() } catch { /* Local session has already ended. */ } }}><LogOut size={19} /><span>{loggingOut ? t('Signing out…') : t('Sign out')}</span></button>}
+      <nav aria-label="Workspace">{links.map(([label, path, Icon]) => <NavLink className="workspace-link" title={t(label)} aria-label={t(label)} to={path ? `/app/${path}` : '/app'} end={!path} key={label}><Icon size={19} /><span>{t(label)}</span></NavLink>)}</nav>
+      <button disabled={loggingOut} className="workspace-link logout" title={t('Sign out')} onClick={async () => { setLoggingOut(true); try { await signOut() } catch { /* Local session has already ended. */ } }}><LogOut size={19} /><span>{loggingOut ? t('Signing out…') : t('Sign out')}</span></button>
     </aside>
     <div className="workspace">
       <header className="workspace-header">
@@ -46,9 +46,9 @@ export default function Shell() {
         <label className="workspace-language"><span className="sr-only">{t('Choose language')}</span><select aria-label={t('Choose language')} value={language} onChange={async event => {
           const value = event.target.value as Language
           setLanguage(value)
-          if (token) { try { await api.patch('/farmers/me/language', { preferred_language: value }); profile.refresh() } catch { /* Keep the current device language if the profile cannot be updated. */ } }
+          try { await api.patch('/farmers/me/language', { preferred_language: value }); profile.refresh() } catch { /* Keep the current device language if the profile cannot be updated. */ }
         }}><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select></label>
-        {token ? <NavLink to="/app/profile" className="workspace-user"><span>{profile.data?.display_name || t('Farmer account')}</span><b>{initials}</b></NavLink> : <span className="workspace-user">{t('Guest preview')}</span>}
+        <NavLink to="/app/profile" className="workspace-user"><span>{profile.data?.display_name || t('Farmer account')}</span><b>{initials}</b></NavLink>
       </header>
       <main className="workspace-body"><Outlet /></main>
     </div>

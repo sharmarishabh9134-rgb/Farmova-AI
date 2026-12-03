@@ -98,7 +98,6 @@ export default function Market() {
     </section>
     <p className="market-season"><span>MSP season and year:</span> {selectedGroup.season} · {year} · {selectedGroup.variety}</p>
 
-    {!hostedApiConfigured && <div className="market-connect-note"><AlertTriangle size={18} /><span><b>Historical MSP data is ready.</b> Live mandi prices need a deployed Farmova API and a data.gov.in API key; this dataset contains MSP values only.</span></div>}
     {hostedApiConfigured && !liveMarketCrops.has(selectedGroup.crop_id) && <div className="market-connect-note"><AlertTriangle size={18} /><span>Historical MSP is available for this crop. Live mandi price matching is not enabled for this crop yet.</span></div>}
     {hostedApiConfigured && !isLatestMsp && <div className="market-connect-note"><AlertTriangle size={18} /><span>This is a historical MSP year. The page does not compare it with a current mandi price.</span></div>}
     {canFetchLive && comparison.error && <Notice retry={comparison.refresh}>{comparison.error}</Notice>}

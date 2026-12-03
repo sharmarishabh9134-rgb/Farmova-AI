@@ -19,7 +19,7 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Start the sibling [FastAPI 
 CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
 ```
 
-Restart the respective development servers after editing environment variables. Visitors can open the landing page, guest workspace, local scanner preview, and 3D demo without an account. Real scan submissions and private workspace data still require an authenticated session and PostgreSQL. Production hosting needs an SPA fallback to `index.html` for direct navigation to client-side routes.
+Restart the respective development servers after editing environment variables. The landing page and account registration/sign-in are public; all workspace pages require an authenticated account. Production hosting needs an SPA fallback to `index.html` for direct navigation to client-side routes.
 
 ```powershell
 npm run typecheck
@@ -37,7 +37,7 @@ The Pages deployment serves the frontend. To enable sign-in and the farmer works
 
 Market Intelligence keeps the official historical MSP reference data available on Pages without an API connection. Live mandi prices and comparisons require both the hosted API URL above and a server-side `DATA_GOV_IN_API_KEY`; without them the page shows MSP history and an explanatory notice rather than duplicate configuration errors.
 
-The Affordable Treatment Advisor also bundles its reviewed treatment reference data for guest and Pages use. Its current verified coverage is tomato early blight; unsupported crop and disease combinations do not receive generated recommendations.
+The Affordable Treatment Advisor also bundles its reviewed treatment reference data for Pages use. Its current verified coverage is tomato early blight; unsupported crop and disease combinations do not receive generated recommendations.
 
 | Screen | Backend |
 | --- | --- |

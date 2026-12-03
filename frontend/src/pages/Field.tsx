@@ -2,7 +2,6 @@ import { Box } from 'lucide-react'
 import { useState } from 'react'
 import { api, errorText, useResource } from '../api'
 import type { Alert, Farm, Zone } from '../api'
-import { useAuth } from '../auth'
 import { Empty, Loading, Notice, PageTitle } from '../components/ui'
 import { useLanguage } from '../i18n'
 
@@ -13,13 +12,12 @@ const farmModelPage = 'https://www.cgtrader.com/3d-models/scanned/various/terrai
 
 export default function Field() {
   const { t } = useLanguage()
-  const { token } = useAuth()
-  const zones = useResource<Zone[]>(token ? '/field/zones' : null)
-  const farms = useResource<Farm[]>(token ? '/farms' : null)
-  const alerts = useResource<Alert[]>(token ? '/field/alerts' : null)
+  const zones = useResource<Zone[]>('/field/zones')
+  const farms = useResource<Farm[]>('/farms')
+  const alerts = useResource<Alert[]>('/field/alerts')
   const [farmId, setFarmId] = useState<number>()
   const [showDemo, setShowDemo] = useState(false)
-  const demoMode = !token || showDemo
+  const demoMode = showDemo
   const [selected, setSelected] = useState<number>()
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -28,7 +26,7 @@ export default function Field() {
   const plots = demoMode ? demo : live.map(zone => ({ id: zone.id, name: zone.name, area: zone.area_hectares, alert: alerts.data?.some(alert => alert.zone_id === zone.id && !alert.acknowledged) }))
   const current = plots.find(plot => plot.id === selected)
   const currentAlerts = current && !demoMode ? alerts.data?.filter(alert => alert.zone_id === current.id && !alert.acknowledged) : []
-  return <><PageTitle title="3D Field View" description="View a photogrammetry field image and select a crop zone to inspect its records." action={token && <button className="button button-outline" onClick={() => { setShowDemo(!demoMode); setSelected(undefined) }}><Box size={17} /> {t(demoMode ? 'Show my fields' : 'Open demo farm')}</button>} />
+  return <><PageTitle title="3D Field View" description="View a photogrammetry field image and select a crop zone to inspect its records." action={<button className="button button-outline" onClick={() => { setShowDemo(!demoMode); setSelected(undefined) }}><Box size={17} /> {t(demoMode ? 'Show my fields' : 'Open demo farm')}</button>} />
     {!demoMode && <>{zones.error && <Notice retry={zones.refresh}>{zones.error}</Notice>}{farms.error && <Notice retry={farms.refresh}>{farms.error}</Notice>}{alerts.error && <Notice retry={alerts.refresh}>{alerts.error}</Notice>}
       {farm && <label className="standalone-label">{t('Farm')}<select value={farm.id} onChange={event => { setFarmId(Number(event.target.value)); setSelected(undefined) }}>{farms.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}</>}
     <div className="dashboard-grid scanner-grid"><section className="panel field-panel"><header className="panel-head"><h2>{demoMode ? t('Demo farm') : farm?.name || t('Your field')}</h2></header>

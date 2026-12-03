@@ -4,7 +4,6 @@ import type { FormEvent } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useResource } from '../api'
 import type { Farm } from '../api'
-import { useAuth } from '../auth'
 import { ActionLink, Empty, Loading, Notice, PageTitle } from '../components/ui'
 import { findLocations, useLiveWeather } from '../weather'
 import type { LocationMatch, WeatherLocation } from '../weather'
@@ -12,8 +11,7 @@ import { useLanguage } from '../i18n'
 
 export default function WeatherPage() {
   const { t } = useLanguage()
-  const { token } = useAuth()
-  const farms = useResource<Farm[]>(token ? '/farms' : null)
+  const farms = useResource<Farm[]>('/farms')
   const [location, setLocation] = useState<WeatherLocation>()
   const [selectedFarm, setSelectedFarm] = useState('')
   const [query, setQuery] = useState('')
@@ -121,7 +119,7 @@ export default function WeatherPage() {
       <div className="metrics-grid">{metrics.map(({ Icon, label, value, unit }) => <article className="panel metric" key={label}><Icon size={20} /><p>{t(label)}</p><strong>{value ?? '—'} {value != null && unit}</strong></article>)}</div>
       <section className="panel"><header className="panel-head"><h2>{t('Hourly temperature forecast')}</h2><CloudSun size={20} /></header><div className="chart"><ResponsiveContainer><LineChart data={chart}><CartesianGrid strokeDasharray="3 4" vertical={false} /><XAxis dataKey="time" tickFormatter={(time: string) => String(time).slice(5, 10)} minTickGap={42} /><YAxis width={44} unit={report.data?.hourly_units.temperature_2m} /><Tooltip labelFormatter={time => String(time).replace('T', ' ')} /><Line type="monotone" dataKey="temperature" stroke="#218b50" strokeWidth={2.5} dot={false} /></LineChart></ResponsiveContainer></div></section>
       {!!upcoming?.length && <section className="panel"><header className="panel-head"><h2>{t('Upcoming conditions')}</h2></header><div className="table-scroll"><table><thead><tr><th>{t('Local time')}</th><th>{t('Temperature')}</th><th>{t('Humidity')}</th><th>{t('Precipitation chance')}</th><th>{t('Rainfall')}</th><th>{t('Wind')}</th></tr></thead><tbody>{upcoming.map((point, index) => <tr key={`${point.time}:${index}`}><td>{point.time.replace('T', ' ').slice(5, 16)}</td><td>{point.temperature == null ? '—' : `${point.temperature} ${report.data?.hourly_units.temperature_2m ?? ''}`}</td><td>{point.humidity == null ? '—' : `${point.humidity}%`}</td><td>{point.precipitation == null ? '—' : `${point.precipitation}%`}</td><td>{point.rain == null ? '—' : `${point.rain} ${report.data?.hourly_units.rain ?? ''}`}</td><td>{point.wind == null ? '—' : `${point.wind} ${report.data?.hourly_units.wind_speed_10m ?? ''}`}</td></tr>)}</tbody></table></div></section>}
-      {token && <section className="panel"><ActionLink to="/app/field">{t('View recorded field alerts')}</ActionLink></section>}
+      <section className="panel"><ActionLink to="/app/field">{t('View recorded field alerts')}</ActionLink></section>
     </>}
     <p className="muted">{t('Weather data by')} <a href="https://open-meteo.com/" className="text-link">Open-Meteo</a>. {t('Coordinates are sent to Open-Meteo to retrieve the forecast. Conditions refresh every 10 minutes while this page is open and visible.')}</p>
   </>

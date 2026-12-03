@@ -1,13 +1,12 @@
 import { lazy, StrictMode, Suspense, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
 import type { ReactNode } from 'react'
 import Shell from './components/Shell'
 import { Empty, Loading } from './components/ui'
 import Landing from './pages/Landing'
 import AuthPage from './pages/AuthPage'
-import { GuestAssistant, GuestFarms, GuestHistory } from './pages/GuestTools'
 import { LanguageProvider } from './i18n'
 import './styles.css'
 
@@ -23,9 +22,10 @@ const Market = lazy(() => import('./pages/Market'))
 const History = lazy(() => import('./pages/History'))
 const Account = lazy(() => import('./pages/Account'))
 
-function AccountOnly({ children, guest }: { children: ReactNode; guest?: ReactNode }) {
+function RequireAuth({ children }: { children: ReactNode }) {
   const { token } = useAuth()
-  return token ? children : guest ?? <div className="panel"><Empty title="Account settings are unavailable in guest mode" action={<Link to="/app">Back to overview</Link>} /></div>
+  const location = useLocation()
+  return token ? children : <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
 }
 
 function App() {
@@ -38,13 +38,13 @@ function App() {
     <Route path="/login" element={<AuthPage key="login" mode="login" />} />
     <Route path="/register" element={<AuthPage key="register" mode="register" />} />
     <Route path="/forgot-password" element={<AuthPage key="forgot" mode="forgot" />} />
-    <Route path="/app" element={<Shell />}>
-      <Route index element={<Overview />} /><Route path="scanner" element={<Scanner />} /><Route path="farms" element={<AccountOnly guest={<GuestFarms />}><Farms /></AccountOnly>} />
+    <Route path="/app" element={<RequireAuth><Shell /></RequireAuth>}>
+      <Route index element={<Overview />} /><Route path="scanner" element={<Scanner />} /><Route path="farms" element={<Farms />} />
       <Route path="field" element={<Field />} /><Route path="weather" element={<Weather />} /><Route path="treatments" element={<Treatments />} />
-      <Route path="assistant" element={<AccountOnly guest={<GuestAssistant />}><Assistant /></AccountOnly>} /><Route path="history" element={<AccountOnly guest={<GuestHistory />}><History /></AccountOnly>} /><Route path="history/:scanId" element={<AccountOnly guest={<GuestHistory />}><History /></AccountOnly>} />
+      <Route path="assistant" element={<Assistant />} /><Route path="history" element={<History />} /><Route path="history/:scanId" element={<History />} />
       <Route path="resources" element={<Resources />} />
       <Route path="market" element={<Market />} />
-      <Route path="profile" element={<AccountOnly><Account key="profile" /></AccountOnly>} /><Route path="settings" element={<AccountOnly><Account key="settings" settings /></AccountOnly>} />
+      <Route path="profile" element={<Account key="profile" />} /><Route path="settings" element={<Account key="settings" settings />} />
       <Route path="*" element={<Empty title="Workspace page not found" action={<Link to="/app">Back to overview</Link>} />} />
     </Route>
     <Route path="*" element={<div className="route-loader"><Empty title="Page not found" action={<Link to="/">Back to home</Link>} /></div>} />

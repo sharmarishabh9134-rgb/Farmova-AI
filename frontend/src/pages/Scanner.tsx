@@ -4,9 +4,6 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, diseaseName, errorText, isHealthy, useResource } from '../api'
 import type { Farm, Scan } from '../api'
-import { useAuth } from '../auth'
-import { guestModelCard, preloadGuestModel, scanGuestPhoto } from '../guestScanner'
-import { saveGuestScan } from './GuestTools'
 import { Empty, Loading, Notice, PageTitle } from '../components/ui'
 import TreatmentAdvisorCards from '../components/TreatmentAdvisorCards'
 import { useLanguage } from '../i18n'
@@ -20,8 +17,7 @@ export default function Scanner() {
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [result, setResult] = useState<Scan>()
-  const { token } = useAuth()
-  const farms = useResource<Farm[]>(token ? '/farms' : null)
+  const farms = useResource<Farm[]>('/farms')
   useEffect(() => {
     if (!file) { setPreview(''); return }
     const url = URL.createObjectURL(file)
@@ -38,7 +34,6 @@ export default function Scanner() {
       return
     }
     setFile(next)
-    if (next && !token) preloadGuestModel()
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -48,18 +43,12 @@ export default function Scanner() {
     data.append('image', file)
     setError(''); setBusy(true); setResult(undefined)
     try {
-      if (!token) {
-        const result = await scanGuestPhoto(file, String(values.get('crop_name') || ''))
-        setResult(result)
-        try { saveGuestScan(result) } catch { setError('This result could not be saved in this browser.') }
-        return
-      }
       const response = await api.post<Scan>('/detection/predict', data, {
         params: { crop_name: String(values.get('crop_name')).trim() || undefined, farm_id: values.get('farm_id') || undefined },
         timeout: 60_000,
       })
       setResult(response.data)
-    } catch (reason) { setError(!token && reason instanceof Error ? reason.message : errorText(reason)) }
+    } catch (reason) { setError(errorText(reason)) }
     finally { setBusy(false) }
   }
   return <><PageTitle title="AI Plant Scanner" description="Upload a clear photo of one leaf for disease screening." />
@@ -72,15 +61,14 @@ export default function Scanner() {
           {!preview && <button className="button button-outline" type="button" onClick={() => input.current?.click()}>{t('Browse device')}</button>}
         </div>
         {file && <div className="file-actions"><span>{file.name}</span><button type="button" className="text-link" disabled={busy} onClick={() => input.current?.click()}>{t('Replace')}</button><button type="button" className="icon-button" disabled={busy} onClick={() => select()} aria-label={t('Remove image')}><Trash2 size={18} /></button></div>}
-        <fieldset disabled={busy}><label>{t('Crop name')}<input name="crop_name" placeholder={t('e.g. Tomato')} maxLength={100} /><small>{t('Enter the crop if you know it. Guests can leave it blank to let the model suggest one.')}</small></label>
-        {token && <label>{t('Farm')} <select name="farm_id"><option value="">{t('No farm selected')}</option>{farms.data?.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label>}</fieldset>
+        <fieldset disabled={busy}><label>{t('Crop name')}<input name="crop_name" placeholder={t('e.g. Tomato')} maxLength={100} /><small>{t('Enter the crop name to screen the image against its disease classes.')}</small></label>
+        <label>{t('Farm')} <select name="farm_id"><option value="">{t('No farm selected')}</option>{farms.data?.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label></fieldset>
         {farms.error && <Notice retry={farms.refresh}>{t('Farm options unavailable.')}</Notice>}
         {error && <Notice>{error}</Notice>}
-        {!token && <p className="muted">{t('Guest scans run in your browser. The scanner prepares the')} <a className="text-link" href={guestModelCard}>DINOv2 PlantVillage</a> model by Rodayna Emad Mohamed (CC BY-SA 4.0).</p>}
         <button type="submit" className="button button-dark" disabled={!file || busy}><ScanLine size={19} />{busy ? t('Screening image…') : t('Scan Plant')}</button>
       </form>
       <section className="panel" aria-live="polite"><header className="panel-head"><h2>{t('Screening result')}</h2><ScanLine size={21} /></header>
-        {busy ? <><Loading label="Screening in progress" /><p className="muted">{t('Preparing the image and running the model. The first guest scan may take longer while the model downloads.')}</p></> : result ? <div className="scan-result">
+        {busy ? <><Loading label="Screening in progress" /><p className="muted">{t('Preparing the image and running the configured disease model.')}</p></> : result ? <div className="scan-result">
           <span className={`tag ${result.uncertain ? 'tag-warning' : ''}`}>{result.uncertain ? t('Uncertain') : isHealthy(result) ? t('Healthy screening result') : t('Disease detected')}</span>
           <h2>{result.uncertain ? t('No reliable classification') : diseaseName(result.predicted_disease)}</h2>
           <dl><div><dt>{t('Crop')}</dt><dd>{result.crop_name || t('Unspecified')}</dd></div><div><dt>{t('Model confidence')}</dt><dd>{result.confidence_percentage == null ? t('Unavailable') : `${result.confidence_percentage}%`}</dd></div></dl>

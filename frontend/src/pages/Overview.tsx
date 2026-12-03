@@ -4,17 +4,15 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, dateLabel, diseaseName, isHealthy, useResource, weatherPath } from '../api'
 import type { Alert, Farm, Scan, Weather } from '../api'
-import { useAuth } from '../auth'
 import { ActionLink, Empty, Loading, Notice } from '../components/ui'
 import { useLanguage } from '../i18n'
 
 export default function Overview() {
-  const { token } = useAuth()
   const { language, setLanguage, t } = useLanguage()
   const [savingLanguage, setSavingLanguage] = useState(false)
-  const scans = useResource<Scan[]>(token ? '/detection/history?limit=100' : null)
-  const farms = useResource<Farm[]>(token ? '/farms' : null)
-  const alerts = useResource<Alert[]>(token ? '/field/alerts' : null)
+  const scans = useResource<Scan[]>('/detection/history?limit=100')
+  const farms = useResource<Farm[]>('/farms')
+  const alerts = useResource<Alert[]>('/field/alerts')
   const farm = farms.data?.[0]
   const weather = useResource<Weather>(farm ? weatherPath(farm) : null)
   const classified = scans.data?.filter(scan => scan.success && !scan.uncertain && scan.predicted_disease) ?? []
@@ -28,7 +26,6 @@ export default function Overview() {
   ] as const
   async function chooseKannada() {
     setLanguage('kn')
-    if (!token) return
     setSavingLanguage(true)
     try { await api.patch('/farmers/me/language', { preferred_language: 'kn' }) }
     catch { /* The device language remains set even if the profile cannot be updated. */ }
@@ -36,7 +33,6 @@ export default function Overview() {
   }
   return <>
     <section className="dashboard-banner"><div><div className="overview-banner-top"><p className="eyebrow"><span className="pulse-dot" /> {t('FARM OVERVIEW')}</p><button type="button" className="tag overview-language-tag" aria-label={t('Use Kannada')} aria-pressed={language === 'kn'} disabled={savingLanguage} onClick={chooseKannada}>ಕನ್ನಡ</button></div><h1>{t('Your farm. Your intelligence.')}<br />{t('Your future.')}</h1><p>{t('Review leaf screenings, field alerts and conditions across your farms.')}</p><Link className="button button-lime" to="/app/scanner">{t('Scan a leaf')} <ArrowUpRight size={17} /></Link></div><div className="dashboard-banner-art"><Leaf size={135} strokeWidth={0.8} /></div></section>
-    {!token && <section className="panel"><header className="panel-head"><h2>{t('Explore Farmova')}</h2></header><p>{t('Preview a leaf image in the scanner or explore the 3D demo. Private farm data is unavailable in guest mode.')}</p><ActionLink to="/app/field">{t('Open 3D field demo')}</ActionLink></section>}
     {scans.error && <Notice retry={scans.refresh}>{scans.error}</Notice>}
     <div className="metrics-grid">{metrics.map(([Icon, title, value]) => <article className="panel metric" key={title}><Icon size={19} /><p>{t(title)}</p><strong>{typeof value === 'string' ? t(value) : value ?? '—'}</strong></article>)}</div>
     {scans.data?.length === 100 && <p className="muted">{t('Crop health counts reflect the 100 most recent scans.')}</p>}
