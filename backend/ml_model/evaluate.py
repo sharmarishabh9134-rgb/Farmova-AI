@@ -31,7 +31,8 @@ def evaluate(options):
         tf.config.set_visible_devices([], "GPU")
     classifier = LeafClassifier(str(model_path), str(options.run / "class_names.json"))
     classifier._load()
-    test = make_dataset(options.source / "raw" / "color", rows["test"], labels, options.batch_size)
+    root = options.images if options.images is not None else options.source / "raw" / "color"
+    test = make_dataset(root, rows["test"], labels, options.batch_size)
     actual, predicted, approved = [], [], []
     for images, targets in test:
         probabilities, embeddings = classifier.model_outputs(images)
@@ -65,6 +66,7 @@ def main():
     parser = argparse.ArgumentParser(description="Evaluate a frozen Farmova run on its held-out test set")
     for option in ("source", "prepared", "run"):
         parser.add_argument(f"--{option}", type=Path, required=True)
+    parser.add_argument("--images", type=Path, help="Use the same PlantVillage color folder as preparation")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--cpu", action="store_true")
     options = parser.parse_args()
