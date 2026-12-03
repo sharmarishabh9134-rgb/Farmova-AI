@@ -3,9 +3,7 @@ from typing import Any
 
 import httpx
 
-RESPONSES_URL = "https://api.openai.com/v1/responses"
-TRANSCRIPTIONS_URL = "https://api.openai.com/v1/audio/transcriptions"
-SPEECH_URL = "https://api.openai.com/v1/audio/speech"
+DEFAULT_BASE_URL = "https://api.openai.com/v1"
 TIMEOUT = httpx.Timeout(50.0, connect=6.0)
 
 
@@ -13,6 +11,15 @@ class AIProviderError(Exception):
     def __init__(self, kind: str, retry_after: str | None = None):
         self.kind = kind
         self.retry_after = retry_after
+
+
+def _endpoint(settings, path: str) -> str:
+    base_url = getattr(settings, "ai_base_url", DEFAULT_BASE_URL) or DEFAULT_BASE_URL
+    return f"{base_url.rstrip('/')}/{path.lstrip('/')}"
+
+
+def _is_groq(settings) -> bool:
+    return "api.groq.com" in getattr(settings, "ai_base_url", "").lower()
 
 
 def _configured_key(settings) -> str:
@@ -77,7 +84,7 @@ def _text_from_response(result: dict[str, Any]) -> str:
 
 
 async def generate_answer(settings, instructions: str, messages: Sequence[dict[str, str]]) -> str:
-    result = await _request_json(RESPONSES_URL, settings, payload={
+    result = await _request_json(_endpoint(settings, "responses"), settings, payload={
         "model": settings.ai_model,
         "instructions": instructions,
         "input": list(messages),
@@ -90,9 +97,9 @@ async def transcribe_audio(settings, payload: bytes, filename: str, content_type
                           language_hint: str | None = None) -> tuple[str, str | None]:
     data: list[tuple[str, str]] = [("model", settings.ai_transcription_model)]
     if language_hint:
-        data.append(("languages[]", language_hint))
+        data.append(("language" if _is_groq(settings) else "languages[]", language_hint))
     result = await _request_json(
-        TRANSCRIPTIONS_URL, settings,
+        _endpoint(settings, "audio/transcriptions"), settings,
         files={"file": (filename, payload, content_type)}, data=data,
     )
     transcript = result.get("text")
@@ -113,13 +120,26 @@ async def synthesize_speech(settings, text: str, language: str | None) -> bytes:
     instructions = "Speak clearly at a calm pace. Preserve the language and script of the input."
     if language_name:
         instructions += f" Speak in {language_name}."
+    if _is_groq(settings):
+        # This configuration uses Groq's English Orpheus model. Let the client
+        # use its device voice for the assistant's other supported languages.
+        if (language or "en").split("-")[0].lower() != "en":
+            raise AIProviderError("request_rejected")
+        payload = {
+            "model": settings.ai_speech_model,
+            "voice": "troy",
+            "input": text,
+            "response_format": "wav",
+        }
+    else:
+        payload = {"model": settings.ai_speech_model, "voice": "marin", "input": text,
+                   "instructions": instructions, "response_format": "mp3"}
     key = _configured_key(settings)
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT) as client:
             response = await client.post(
-                SPEECH_URL, headers={"Authorization": f"Bearer {key}"},
-                json={"model": settings.ai_speech_model, "voice": "marin", "input": text,
-                      "instructions": instructions, "response_format": "mp3"},
+                _endpoint(settings, "audio/speech"), headers={"Authorization": f"Bearer {key}"},
+                json=payload,
             )
     except httpx.TimeoutException:
         raise AIProviderError("timeout") from None

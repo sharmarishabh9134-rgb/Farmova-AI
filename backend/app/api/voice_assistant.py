@@ -232,4 +232,5 @@ async def text_to_speech(body: VoiceOutputInput, request: Request):
         audio = await synthesize_speech(request.app.state.settings, body.text, body.language)
     except AIProviderError as exc:
         raise provider_error(exc) from None
-    return Response(audio, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
+    media_type = "audio/wav" if "api.groq.com" in request.app.state.settings.ai_base_url.lower() else "audio/mpeg"
+    return Response(audio, media_type=media_type, headers={"Cache-Control": "no-store"})

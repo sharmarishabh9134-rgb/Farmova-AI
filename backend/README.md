@@ -26,7 +26,7 @@ Copy-Item .env.example .env
 
 Set `JWT_SECRET` in `.env` to the generated value. Update `DATABASE_URL` with your PostgreSQL credentials and database name. Use the `postgresql+psycopg` driver, and percent-encode any reserved characters in the password. Shell environment variables take precedence over `.env`. Alembic uses the same database URL validation and can run without a JWT secret. Configure `CORS_ORIGINS` as a comma-separated list of trusted origins.
 
-For real AI farming conversations, transcription, and generated speech, set `AI_API_KEY` in `backend/.env` to a server-side OpenAI API key. Keep it out of frontend variables and source control. `AI_MODEL`, `AI_TRANSCRIPTION_MODEL`, and `AI_SPEECH_MODEL` can override the defaults. Without the key, provider endpoints return a clear configuration error rather than fabricating a response; browser speech synthesis is used as a fallback when playing an actual answer.
+For the text based Farming Assistant, set `AI_API_KEY` in `backend/.env` to a server-side provider key. Keep it out of frontend variables and source control. `AI_BASE_URL` defaults to OpenAI; for Groq, set it to `https://api.groq.com/openai/v1` and use a supported model such as `openai/gpt-oss-120b`. Without the key, the assistant returns a clear configuration error rather than fabricating a response. Transcription and speech settings apply only to the voice API endpoints.
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
@@ -69,7 +69,7 @@ Authentication requests are limited per client IP and application process. The l
 | `/treatments` | GET | Public. Reads legacy curated treatment entries; list supports disease_id filtering. |
 | `/treatments/sources`, `/treatments/by-code/{code}`, `/treatments/{disease_id}`, `/treatments/{disease_id}/compare` | GET | Public. Serves reviewed source-backed treatment guidance, price availability and comparisons from `app/data/treatment_advisor.json`. Disease-ID routes resolve through the disease catalog. `/treatments/entry/{id}` retains access to a legacy treatment row. |
 | `/weather` | GET | Public. Accepts latitude, longitude and optional days (1 to 7). Fetches live current weather and hourly forecasts in UTC. Returns 502 on upstream failure. |
-| `/chatbot/messages`, `/chatbot/messages/{id}` | GET, POST on collection. DELETE on item. | Private. Accepts question. Currently matches a lowercase disease code to curated data. Unmatched questions are stored with a null answer. |
+| `/chatbot/messages`, `/chatbot/messages/{id}` | GET, POST, DELETE on collection. DELETE on item. | Private. Sends questions to the configured AI provider with recent saved conversation context and stores the replies. DELETE on the collection clears the current farmer's chat history. |
 | `/voice-assistant/chat` | POST | Public without a bearer token (10 requests per client IP per minute): uses the configured AI provider and bounded client-supplied conversation context without storing it. With a valid token, adds saved farm/crop/scan/weather context and persists the reply. |
 | `/voice-assistant/speech-to-text` | POST | Public and limited to five requests per client IP per minute. Accepts WebM, MP4, MP3, WAV, OGG, or FLAC audio up to 10 MiB; detects language through the configured transcription model. |
 | `/voice-assistant/text-to-speech` | POST | Public and limited to 20 requests per client IP per minute. Generates MP3 speech through the configured AI provider. The frontend falls back to device speech synthesis if provider speech is unavailable. |
