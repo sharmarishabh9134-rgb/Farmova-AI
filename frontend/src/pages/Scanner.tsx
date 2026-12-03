@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, diseaseName, errorText, isHealthy, useResource } from '../api'
 import type { Farm, Scan } from '../api'
+import { useAuth } from '../auth'
 import { Empty, Loading, Notice, PageTitle } from '../components/ui'
 
 export default function Scanner() {
@@ -14,7 +15,8 @@ export default function Scanner() {
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [result, setResult] = useState<Scan>()
-  const farms = useResource<Farm[]>('/farms')
+  const { token } = useAuth()
+  const farms = useResource<Farm[]>(token ? '/farms' : null)
   useEffect(() => {
     if (!file) { setPreview(''); return }
     const url = URL.createObjectURL(file)
@@ -34,7 +36,7 @@ export default function Scanner() {
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!file || busy) return
+    if (!token || !file || busy) return
     const values = new FormData(event.currentTarget)
     const data = new FormData()
     data.append('image', file)
@@ -62,7 +64,8 @@ export default function Scanner() {
         <label>Farm <select name="farm_id"><option value="">No farm selected</option>{farms.data?.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label></fieldset>
         {farms.error && <Notice retry={farms.refresh}>Farm options unavailable.</Notice>}
         {error && <Notice>{error}</Notice>}
-        <button type="submit" className="button button-dark" disabled={!file || busy}><ScanLine size={19} />{busy ? 'Screening image…' : 'Scan Plant'}</button>
+        {!token && <p className="muted">Guest preview. You can choose a photo, but model inference is available only to authenticated accounts.</p>}
+        <button type="submit" className="button button-dark" disabled={!token || !file || busy}><ScanLine size={19} />{busy ? 'Screening image…' : 'Scan Plant'}</button>
       </form>
       <section className="panel" aria-live="polite"><header className="panel-head"><h2>Screening result</h2><ScanLine size={21} /></header>
         {busy ? <><Loading label="Screening in progress" /><p className="muted">The server validates the image, preprocesses it, runs the model, and checks its result. Progress updates are unavailable during this request.</p></> : result ? <div className="scan-result">

@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { api, tokenKey } from './api'
 
 const Auth = createContext<{ token: string | null; signIn: (token: string) => void; signOut: () => Promise<void> } | null>(null)
@@ -26,8 +25,3 @@ export function useAuth() {
   return value
 }
 
-export function Protected() {
-  const { token } = useAuth()
-  const location = useLocation()
-  return token ? <Outlet /> : <Navigate to="/login" replace state={{ from: location.pathname }} />
-}

@@ -3,12 +3,14 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Link } from 'react-router-dom'
 import { dateLabel, diseaseName, isHealthy, useResource, weatherPath } from '../api'
 import type { Alert, Farm, Scan, Weather } from '../api'
+import { useAuth } from '../auth'
 import { ActionLink, Empty, Loading, Notice } from '../components/ui'
 
 export default function Overview() {
-  const scans = useResource<Scan[]>('/detection/history?limit=100')
-  const farms = useResource<Farm[]>('/farms')
-  const alerts = useResource<Alert[]>('/field/alerts')
+  const { token } = useAuth()
+  const scans = useResource<Scan[]>(token ? '/detection/history?limit=100' : null)
+  const farms = useResource<Farm[]>(token ? '/farms' : null)
+  const alerts = useResource<Alert[]>(token ? '/field/alerts' : null)
   const farm = farms.data?.[0]
   const weather = useResource<Weather>(farm ? weatherPath(farm) : null)
   const classified = scans.data?.filter(scan => scan.success && !scan.uncertain && scan.predicted_disease) ?? []
@@ -22,6 +24,7 @@ export default function Overview() {
   ] as const
   return <>
     <section className="dashboard-banner"><div><p className="eyebrow"><span className="pulse-dot" /> FARM OVERVIEW</p><h1>Your farm. Your intelligence.<br />Your future.</h1><p>Review leaf screenings, field alerts and conditions across your farms.</p><Link className="button button-lime" to="/app/scanner">Scan a leaf <ArrowUpRight size={17} /></Link></div><div className="dashboard-banner-art"><Leaf size={135} strokeWidth={0.8} /></div></section>
+    {!token && <section className="panel"><header className="panel-head"><h2>Explore Farmova</h2></header><p>Preview a leaf image in the scanner or explore the 3D demo. Private farm data is unavailable in guest mode.</p><ActionLink to="/app/field">Open 3D field demo</ActionLink></section>}
     {scans.error && <Notice retry={scans.refresh}>{scans.error}</Notice>}
     <div className="metrics-grid">{metrics.map(([Icon, title, value]) => <article className="panel metric" key={title}><Icon size={19} /><p>{title}</p><strong>{value ?? '—'}</strong></article>)}</div>
     {scans.data?.length === 100 && <p className="muted">Crop health counts reflect the 100 most recent scans.</p>}

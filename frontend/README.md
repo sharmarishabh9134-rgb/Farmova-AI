@@ -19,7 +19,7 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Start the sibling [FastAPI 
 CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
 ```
 
-Restart the respective development servers after editing environment variables. The public landing page can be opened without a backend. Registration and private workspace data require the API and PostgreSQL. Production hosting needs an SPA fallback to `index.html` for direct navigation to client-side routes.
+Restart the respective development servers after editing environment variables. Visitors can open the landing page, guest workspace, local scanner preview, and 3D demo without an account. Real scan submissions and private workspace data still require an authenticated session and PostgreSQL. Production hosting needs an SPA fallback to `index.html` for direct navigation to client-side routes.
 
 ```powershell
 npm run typecheck

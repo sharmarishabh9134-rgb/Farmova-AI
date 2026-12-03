@@ -23,9 +23,8 @@ export default function Landing() {
       <nav id="site-links" className={`site-nav ${menu ? 'open' : ''}`} aria-label="Main navigation">
         <a href="#home" onClick={() => setMenu(false)}>Home</a><a href="#features" onClick={() => setMenu(false)}>Features</a>
         <a href="#workflow" onClick={() => setMenu(false)}>How It Works</a><a href="#about" onClick={() => setMenu(false)}>About</a>
-        <Link className="mobile-login" to="/login">Login</Link>
       </nav>
-      <div className="header-actions"><Link to="/login" className="plain-link">Login</Link><Link to="/register" className="button button-dark button-small">Get Started <ArrowUpRight size={16} /></Link></div>
+      <div className="header-actions"><Link to="/app" className="button button-dark button-small">Get Started <ArrowUpRight size={16} /></Link></div>
     </div></header>
     <main>
       <section className="hero site-container">
