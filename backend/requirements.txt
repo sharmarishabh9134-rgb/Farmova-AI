@@ -1,0 +1,20 @@
+fastapi>=0.115,<1
+starlette>=0.40,<2
+uvicorn>=0.34,<1
+SQLAlchemy>=2.0,<2.1
+alembic>=1.14,<2
+psycopg[binary]>=3.2,<4
+pydantic[email]>=2.10,<3
+python-dotenv>=1,<2
+PyJWT>=2.10,<3
+bcrypt>=4.2,<6
+python-multipart>=0.0.22,<1
+httpx>=0.28,<0.29
+Pillow>=11,<14
+opencv-python-headless>=4.11,<5
+tensorflow>=2.20,<3
+numpy>=1.26,<3
+pytest>=8,<10
+# Offline training and evaluation
+scikit-learn>=1.6,<2
+matplotlib>=3.9,<4

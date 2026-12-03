@@ -1,0 +1,10 @@
+.env
+.env.test
+.venv/
+__pycache__/
+.pytest_cache/
+*.sqlite*
+*.keras
+*.h5
+ml_data/
+ml_runs/
