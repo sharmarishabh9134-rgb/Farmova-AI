@@ -29,6 +29,12 @@ npm run preview
 
 ## Workspace and API coverage
 
+### GitHub Pages
+
+In the GitHub repository, open **Settings → Pages** and select **GitHub Actions** as the publishing source. Run **Deploy Farmova frontend to GitHub Pages** from the Actions tab if it has not run automatically. The workflow publishes the built Vite output under the repository path and includes a fallback for direct links to app pages.
+
+The Pages deployment serves the frontend. To enable sign-in and the farmer workspace on Pages, deploy FastAPI separately over HTTPS, set the repository Actions variable `VITE_API_BASE_URL` to its full `/api/v1` URL, add the Pages origin to the backend's `CORS_ORIGINS`, and rerun the workflow.
+
 | Screen | Backend |
 | --- | --- |
 | Registration, login, sign out | `/auth/register`, `/auth/login`, `/auth/logout` |
