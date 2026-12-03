@@ -8,22 +8,9 @@ export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1',
   timeout: 20_000,
 })
-export const tokenKey = 'farmova.access'
 api.interceptors.request.use(config => {
   if (missingHostedApi) throw new AxiosError('The hosted Farmova API has not been configured.', 'FARMOVA_API_UNCONFIGURED')
-  const token = sessionStorage.getItem(tokenKey)
-  if (token) config.headers.set('Authorization', `Bearer ${token}`)
   return config
-})
-api.interceptors.response.use(undefined, (error: unknown) => {
-  const activeToken = sessionStorage.getItem(tokenKey)
-  if (axios.isAxiosError(error) && error.response?.status === 401 &&
-      !error.config?.url?.startsWith('/auth/') &&
-      activeToken && error.config?.headers.get('Authorization') === `Bearer ${activeToken}`) {
-    sessionStorage.removeItem(tokenKey)
-    window.dispatchEvent(new Event('farmova:expired'))
-  }
-  return Promise.reject(error)
 })
 
 export function errorText(error: unknown) {

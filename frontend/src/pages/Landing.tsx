@@ -8,10 +8,10 @@ import { useLanguage, type Language } from '../i18n'
 const features = [
   { icon: ScanLine, title: 'AI plant disease detection', body: 'Screen a leaf photo for supported diseases and review the model’s confidence.' },
   { icon: ShieldPlus, title: 'Smart treatment guidance', body: 'Find curated treatment information for diseases in the Farmova catalog.' },
-  { icon: CloudSun, title: 'Weather-based risk alerts', body: 'Track the forecast for your farm and review field alerts when they are available.' },
-  { icon: MessageCircle, title: 'AI farming assistant', body: 'Look up crop disease guidance and keep your conversations in one place.' },
-  { icon: Box, title: 'Interactive 3D field view', body: 'Explore an isometric farm and inspect the zones connected to your account.' },
-  { icon: Languages, title: 'Multilingual preferences', body: 'Set English, Hindi, or Kannada as your preferred language.' },
+  { icon: CloudSun, title: 'Weather-based risk alerts', body: 'Check the forecast for your current location or a city.' },
+  { icon: MessageCircle, title: 'Farming Assistant', body: 'Get quick crop-scanning and field-scouting guidance.' },
+  { icon: Box, title: 'Interactive 3D field view', body: 'Explore an illustrative photogrammetry farm and its crop zones.' },
+  { icon: Languages, title: 'Multilingual preferences', body: 'Use English, Hindi, or Kannada across the workspace.' },
 ]
 
 export default function Landing() {

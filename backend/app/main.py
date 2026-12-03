@@ -43,6 +43,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.model_path, settings.labels_path, settings.detection_confidence_floor
     )
     app.state.auth_limiter = AuthRateLimiter()
+    app.state.public_scan_limiter = AuthRateLimiter(window_seconds=60)
+    app.state.public_voice_limiter = AuthRateLimiter(window_seconds=60)
     app.state.dummy_hash = hash_password("unused-login-timing-hash")
     app.add_middleware(DetectionBodyLimit)
     app.add_middleware(

@@ -219,15 +219,26 @@ class ChatOut(RecordOut):
     answer: str | None
 
 
+class VoiceTurn(Input):
+    role: Literal["user", "assistant"]
+    content: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1800)]
+
+
 class VoiceChatInput(Input):
     question: Message
     language_hint: Language | None = None
     farm_id: Annotated[int, Field(gt=0, le=2147483647)] | None = None
     crop_id: Annotated[int, Field(gt=0, le=2147483647)] | None = None
     scan_id: Annotated[int, Field(gt=0, le=2147483647)] | None = None
+    conversation: list[VoiceTurn] = Field(default_factory=list, max_length=12)
 
 
-class VoiceChatOut(ChatOut):
+class VoiceChatOut(BaseModel):
+    id: int | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    question: str
+    answer: str | None
     language: str | None = None
 
 

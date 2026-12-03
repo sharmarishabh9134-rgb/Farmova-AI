@@ -2,18 +2,14 @@ import { CloudRain, CloudSun, Droplets, LocateFixed, RefreshCw, Search, Thermome
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useResource } from '../api'
-import type { Farm } from '../api'
-import { ActionLink, Empty, Loading, Notice, PageTitle } from '../components/ui'
+import { Empty, Loading, Notice, PageTitle } from '../components/ui'
 import { findLocations, useLiveWeather } from '../weather'
 import type { LocationMatch, WeatherLocation } from '../weather'
 import { useLanguage } from '../i18n'
 
 export default function WeatherPage() {
   const { t } = useLanguage()
-  const farms = useResource<Farm[]>('/farms')
   const [location, setLocation] = useState<WeatherLocation>()
-  const [selectedFarm, setSelectedFarm] = useState('')
   const [query, setQuery] = useState('')
   const [matches, setMatches] = useState<LocationMatch[]>([])
   const [locationError, setLocationError] = useState('')
@@ -44,7 +40,7 @@ export default function WeatherPage() {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         if (!mounted.current || request !== locationRequest.current) return
-        setLocating(false); setSelectedFarm('')
+        setLocating(false)
         choose({ label: 'Current location', latitude: coords.latitude, longitude: coords.longitude })
       },
       failure => {
@@ -102,12 +98,8 @@ export default function WeatherPage() {
       {locationError && <Notice>{locationError}</Notice>}
       {searchError && <Notice>{searchError}</Notice>}
       {!!matches.length && <div className="choice-list" aria-label={t('City search results')}>{matches.map(match => <button key={match.id} onClick={() => {
-        setSelectedFarm(''); choose(match); setQuery(match.label); setMatches([])
+        choose(match); setQuery(match.label); setMatches([])
       }}>{match.label}</button>)}</div>}
-      {!!farms.data?.length && <label className="standalone-label">{t('Saved farm')}<select value={selectedFarm} onChange={event => {
-        const farm = farms.data?.find(item => String(item.id) === event.target.value)
-        if (farm) { setSelectedFarm(String(farm.id)); choose({ label: farm.name, latitude: farm.latitude, longitude: farm.longitude }) }
-      }}><option value="" disabled>{t('Select a farm')}</option>{farms.data.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>}
     </section>
     {!location && <section className="panel"><Empty title="Choose a location" description="Use your device location or search for a city to see its weather." /></section>}
     {location && <section className="panel"><header className="panel-head"><div><h2>{location.label}</h2><p className="muted">{current && report.data ? `${t('Conditions at')} ${current.time.replace('T', ' ')} · ${report.data.timezone}` : t('Waiting for the latest conditions')}</p></div>
@@ -119,7 +111,6 @@ export default function WeatherPage() {
       <div className="metrics-grid">{metrics.map(({ Icon, label, value, unit }) => <article className="panel metric" key={label}><Icon size={20} /><p>{t(label)}</p><strong>{value ?? '—'} {value != null && unit}</strong></article>)}</div>
       <section className="panel"><header className="panel-head"><h2>{t('Hourly temperature forecast')}</h2><CloudSun size={20} /></header><div className="chart"><ResponsiveContainer><LineChart data={chart}><CartesianGrid strokeDasharray="3 4" vertical={false} /><XAxis dataKey="time" tickFormatter={(time: string) => String(time).slice(5, 10)} minTickGap={42} /><YAxis width={44} unit={report.data?.hourly_units.temperature_2m} /><Tooltip labelFormatter={time => String(time).replace('T', ' ')} /><Line type="monotone" dataKey="temperature" stroke="#218b50" strokeWidth={2.5} dot={false} /></LineChart></ResponsiveContainer></div></section>
       {!!upcoming?.length && <section className="panel"><header className="panel-head"><h2>{t('Upcoming conditions')}</h2></header><div className="table-scroll"><table><thead><tr><th>{t('Local time')}</th><th>{t('Temperature')}</th><th>{t('Humidity')}</th><th>{t('Precipitation chance')}</th><th>{t('Rainfall')}</th><th>{t('Wind')}</th></tr></thead><tbody>{upcoming.map((point, index) => <tr key={`${point.time}:${index}`}><td>{point.time.replace('T', ' ').slice(5, 16)}</td><td>{point.temperature == null ? '—' : `${point.temperature} ${report.data?.hourly_units.temperature_2m ?? ''}`}</td><td>{point.humidity == null ? '—' : `${point.humidity}%`}</td><td>{point.precipitation == null ? '—' : `${point.precipitation}%`}</td><td>{point.rain == null ? '—' : `${point.rain} ${report.data?.hourly_units.rain ?? ''}`}</td><td>{point.wind == null ? '—' : `${point.wind} ${report.data?.hourly_units.wind_speed_10m ?? ''}`}</td></tr>)}</tbody></table></div></section>}
-      <section className="panel"><ActionLink to="/app/field">{t('View recorded field alerts')}</ActionLink></section>
     </>}
     <p className="muted">{t('Weather data by')} <a href="https://open-meteo.com/" className="text-link">Open-Meteo</a>. {t('Coordinates are sent to Open-Meteo to retrieve the forecast. Conditions refresh every 10 minutes while this page is open and visible.')}</p>
   </>

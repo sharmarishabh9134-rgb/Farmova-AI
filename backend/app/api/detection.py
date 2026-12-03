@@ -124,6 +124,33 @@ def predict(
     )
 
 
+@router.post("/public-predict", response_model=PredictionOut,
+             responses={200: {"model": PredictionOut, "description": "Public, non-persisted screening result"}})
+def public_predict(
+    request: Request, response: Response,
+    image: Annotated[UploadFile, File()],
+    crop_name: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+) -> PredictionOut:
+    client = request.client.host if request.client else "unknown"
+    request.app.state.public_scan_limiter.check("public_scan", client, 5, "Too many scans. Try again in a minute.")
+    _, prediction = predict_upload(request, image, crop_name)
+    timestamp = datetime.now(timezone.utc)
+    if prediction.success:
+        return PredictionOut(
+            success=True, scan_id=None, predicted_disease=prediction.label,
+            confidence_percentage=round(prediction.confidence * 100, 2), crop_name=crop_name,
+            uncertain=False, explanation=SCAN_ACCEPTED, timestamp=timestamp,
+        )
+    response.status_code = 200
+    reason = UNCERTAIN_EXPLANATIONS.get(prediction.warning, "The model abstained.")
+    return PredictionOut(
+        success=False, scan_id=None, predicted_disease=None,
+        confidence_percentage=round(prediction.confidence * 100, 2) if prediction.confidence is not None else None,
+        crop_name=crop_name, uncertain=True, explanation=f"{reason} Seek expert verification.",
+        timestamp=timestamp,
+    )
+
+
 @router.get("/history", response_model=list[PredictionOut])
 def history(db: Db, user: CurrentUser, limit: Annotated[int, Query(ge=1, le=100)] = 50):
     return [scan_response(scan) for scan in list_scans(db, user.id, limit)]

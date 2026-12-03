@@ -6,7 +6,7 @@ from fastapi import FastAPI, File, UploadFile
 from sqlalchemy import inspect, select
 from sqlalchemy.dialects.postgresql import dialect
 
-from app.api.upload_limits import DetectionBodyLimit, MAX_REQUEST_BYTES, UPLOAD_PATHS
+from app.api.upload_limits import DetectionBodyLimit, UPLOAD_PATH_LIMITS, UPLOAD_PATHS
 from app.models import Scan
 from app.services.leaf_images import InvalidImage, decode_rgb
 
@@ -52,8 +52,9 @@ def request_status(path, headers, chunks):
 
 @pytest.mark.parametrize("path", sorted(UPLOAD_PATHS))
 def test_oversized_multipart_body_rejected_with_and_without_length(path):
+    max_bytes = UPLOAD_PATH_LIMITS[path]
     headers = [(b"content-type", b"multipart/form-data; boundary=test")]
-    assert request_status(path, [*headers, (b"content-length", str(MAX_REQUEST_BYTES + 1).encode())], []) == 413
+    assert request_status(path, [*headers, (b"content-length", str(max_bytes + 1).encode())], []) == 413
     start = b'--test\r\nContent-Disposition: form-data; name="image"; filename="leaf.png"\r\n\r\n'
     end = b"\r\n--test--\r\n"
     assert request_status(path, headers, [
@@ -62,5 +63,5 @@ def test_oversized_multipart_body_rejected_with_and_without_length(path):
     ]) == 200
     assert request_status(path, headers, [
         {"type": "http.request", "body": start, "more_body": True},
-        {"type": "http.request", "body": b"x" * MAX_REQUEST_BYTES + end, "more_body": False},
+        {"type": "http.request", "body": b"x" * max_bytes + end, "more_body": False},
     ]) == 413

@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, LargeBinary, String, Text, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, DateTime, Double, ForeignKey, LargeBinary, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, column_property, mapped_column, relationship
 
 
@@ -121,10 +121,10 @@ class WeatherRecord(Record, Base):
     __table_args__ = (UniqueConstraint("farm_id", "observed_at"),)
     farm_id: Mapped[int] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), index=True)
     observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    temperature: Mapped[float]
-    humidity: Mapped[float]
-    rainfall: Mapped[float]
-    wind_speed: Mapped[float]
+    temperature: Mapped[float] = mapped_column(Double)
+    humidity: Mapped[float] = mapped_column(Double)
+    rainfall: Mapped[float] = mapped_column(Double)
+    wind_speed: Mapped[float] = mapped_column(Double)
 
 
 class FarmZone(Record, Base):
@@ -132,7 +132,7 @@ class FarmZone(Record, Base):
     __table_args__ = (UniqueConstraint("farm_id", "name"), CheckConstraint("area_hectares > 0"))
     farm_id: Mapped[int] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(100))
-    area_hectares: Mapped[float]
+    area_hectares: Mapped[float] = mapped_column(Double)
 
 
 class RiskAlert(Record, Base):

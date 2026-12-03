@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from ..database import Db, commit
 from ..models import ChatHistory, Crop, Disease, Farm, Scan, Treatment, WeatherRecord
 from ..schemas import ChatOut, VoiceChatInput, VoiceChatOut, VoiceOutputInput, VoiceTranscriptOut
-from ..security import CurrentUser
+from ..security import CurrentUser, OptionalUser
 from ..services.ai_assistant import (
     AIProviderError, generate_answer, language_from_text, synthesize_speech, transcribe_audio,
 )
@@ -27,6 +27,13 @@ AUDIO_TYPES = {
     "audio/flac": ("flac", "audio/flac"),
 }
 SpeechLanguage = Literal["en", "hi", "kn", "te", "ta"]
+
+
+def _limit_public(request: Request, action: str, limit: int) -> None:
+    client = request.client.host if request.client else "unknown"
+    request.app.state.public_voice_limiter.check(
+        action, client, limit, "Too many voice requests. Please try again shortly."
+    )
 
 
 def provider_error(exc: AIProviderError) -> HTTPException:
@@ -144,19 +151,28 @@ def _instructions(context: list[str], preferred_language: str | None) -> str:
 
 
 @router.post("/chat", response_model=VoiceChatOut, status_code=201)
-async def chat(body: VoiceChatInput, request: Request, db: Db, user: CurrentUser):
-    context, language = _context(db, user, body)
-    previous = list(db.scalars(
-        select(ChatHistory).where(ChatHistory.user_id == user.id, ChatHistory.answer.is_not(None))
-        .order_by(ChatHistory.id.desc()).limit(8)
-    ))
-    messages = [{"role": role, "content": content[:1800]} for item in reversed(previous)
-                for role, content in (("user", item.question), ("assistant", item.answer or ""))]
+async def chat(body: VoiceChatInput, request: Request, db: Db, user: OptionalUser):
+    if user is None:
+        _limit_public(request, "chat", 10)
+        context: list[str] = []
+        language = language_from_text(body.question, body.language_hint)
+        messages = [{"role": item.role, "content": item.content} for item in body.conversation[-12:]]
+    else:
+        context, language = _context(db, user, body)
+        previous = list(db.scalars(
+            select(ChatHistory).where(ChatHistory.user_id == user.id, ChatHistory.answer.is_not(None))
+            .order_by(ChatHistory.id.desc()).limit(8)
+        ))
+        messages = [{"role": role, "content": content[:1800]} for item in reversed(previous)
+                    for role, content in (("user", item.question), ("assistant", item.answer or ""))]
     messages.append({"role": "user", "content": body.question})
     try:
-        answer = await generate_answer(request.app.state.settings, _instructions(context, user.profile.preferred_language), messages)
+        preferred_language = user.profile.preferred_language if user else body.language_hint
+        answer = await generate_answer(request.app.state.settings, _instructions(context, preferred_language), messages)
     except AIProviderError as exc:
         raise provider_error(exc) from None
+    if user is None:
+        return VoiceChatOut(question=body.question, answer=answer, language=language)
     message = ChatHistory(user_id=user.id, question=body.question, answer=answer)
     db.add(message)
     commit(db)
@@ -186,9 +202,10 @@ def clear_history(db: Db, user: CurrentUser):
 
 @router.post("/speech-to-text", response_model=VoiceTranscriptOut)
 async def speech_to_text(
-    request: Request, file: Annotated[UploadFile, File()], user: CurrentUser,
+    request: Request, file: Annotated[UploadFile, File()],
     language_hint: Annotated[SpeechLanguage | None, Form()] = None,
 ):
+    _limit_public(request, "speech_to_text", 5)
     media_type = (file.content_type or "").split(";", 1)[0].strip().lower()
     audio_type = AUDIO_TYPES.get(media_type)
     if audio_type is None:
@@ -209,7 +226,8 @@ async def speech_to_text(
 
 
 @router.post("/text-to-speech")
-async def text_to_speech(body: VoiceOutputInput, request: Request, user: CurrentUser):
+async def text_to_speech(body: VoiceOutputInput, request: Request):
+    _limit_public(request, "text_to_speech", 20)
     try:
         audio = await synthesize_speech(request.app.state.settings, body.text, body.language)
     except AIProviderError as exc:

@@ -15,7 +15,7 @@ class AuthRateLimiter:
         self._buckets: OrderedDict[tuple[str, str], tuple[float, int]] = OrderedDict()
         self._lock = Lock()
 
-    def check(self, action: str, client: str, limit: int) -> None:
+    def check(self, action: str, client: str, limit: int, detail: str = "Too many authentication requests") -> None:
         with self._lock:
             now = monotonic()
             while self._buckets and next(iter(self._buckets.values()))[0] <= now:
@@ -24,17 +24,17 @@ class AuthRateLimiter:
             bucket = self._buckets.get(key)
             if bucket is None:
                 if len(self._buckets) >= self.max_keys:
-                    self._reject(next(iter(self._buckets.values()))[0] - now)
+                    self._reject(next(iter(self._buckets.values()))[0] - now, detail)
                 self._buckets[key] = (now + self.window_seconds, 1)
                 return
             expiry, count = bucket
             if count >= limit:
-                self._reject(expiry - now)
+                self._reject(expiry - now, detail)
             self._buckets[key] = (expiry, count + 1)
 
     @staticmethod
-    def _reject(remaining: float) -> None:
-        raise HTTPException(429, "Too many authentication requests",
+    def _reject(remaining: float, detail: str) -> None:
+        raise HTTPException(429, detail,
                             headers={"Retry-After": str(max(1, ceil(remaining)))})
 
 

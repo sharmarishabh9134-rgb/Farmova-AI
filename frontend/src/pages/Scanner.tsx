@@ -2,11 +2,12 @@ import { ArrowUpRight, ImagePlus, ScanLine, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { api, diseaseName, errorText, isHealthy, useResource } from '../api'
-import type { Farm, Scan } from '../api'
+import { api, diseaseName, errorText, isHealthy } from '../api'
+import type { Scan } from '../api'
 import { Empty, Loading, Notice, PageTitle } from '../components/ui'
 import TreatmentAdvisorCards from '../components/TreatmentAdvisorCards'
 import { useLanguage } from '../i18n'
+import { saveLocalScan } from './LocalTools'
 
 export default function Scanner() {
   const { t } = useLanguage()
@@ -17,7 +18,6 @@ export default function Scanner() {
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [result, setResult] = useState<Scan>()
-  const farms = useResource<Farm[]>('/farms')
   useEffect(() => {
     if (!file) { setPreview(''); return }
     const url = URL.createObjectURL(file)
@@ -43,11 +43,12 @@ export default function Scanner() {
     data.append('image', file)
     setError(''); setBusy(true); setResult(undefined)
     try {
-      const response = await api.post<Scan>('/detection/predict', data, {
-        params: { crop_name: String(values.get('crop_name')).trim() || undefined, farm_id: values.get('farm_id') || undefined },
+      const response = await api.post<Scan>('/detection/public-predict', data, {
+        params: { crop_name: String(values.get('crop_name')).trim() || undefined },
         timeout: 60_000,
       })
       setResult(response.data)
+      if (response.data.success) saveLocalScan(response.data)
     } catch (reason) { setError(errorText(reason)) }
     finally { setBusy(false) }
   }
@@ -61,9 +62,7 @@ export default function Scanner() {
           {!preview && <button className="button button-outline" type="button" onClick={() => input.current?.click()}>{t('Browse device')}</button>}
         </div>
         {file && <div className="file-actions"><span>{file.name}</span><button type="button" className="text-link" disabled={busy} onClick={() => input.current?.click()}>{t('Replace')}</button><button type="button" className="icon-button" disabled={busy} onClick={() => select()} aria-label={t('Remove image')}><Trash2 size={18} /></button></div>}
-        <fieldset disabled={busy}><label>{t('Crop name')}<input name="crop_name" placeholder={t('e.g. Tomato')} maxLength={100} /><small>{t('Enter the crop name to screen the image against its disease classes.')}</small></label>
-        <label>{t('Farm')} <select name="farm_id"><option value="">{t('No farm selected')}</option>{farms.data?.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label></fieldset>
-        {farms.error && <Notice retry={farms.refresh}>{t('Farm options unavailable.')}</Notice>}
+        <fieldset disabled={busy}><label>{t('Crop name')}<input name="crop_name" placeholder={t('e.g. Tomato')} maxLength={100} required /><small>{t('Enter the crop name to screen the image against its disease classes.')}</small></label></fieldset>
         {error && <Notice>{error}</Notice>}
         <button type="submit" className="button button-dark" disabled={!file || busy}><ScanLine size={19} />{busy ? t('Screening image…') : t('Scan Plant')}</button>
       </form>
@@ -74,7 +73,7 @@ export default function Scanner() {
           <dl><div><dt>{t('Crop')}</dt><dd>{result.crop_name || t('Unspecified')}</dd></div><div><dt>{t('Model confidence')}</dt><dd>{result.confidence_percentage == null ? t('Unavailable') : `${result.confidence_percentage}%`}</dd></div></dl>
           <p>{result.explanation}</p>{result.predicted_disease && !isHealthy(result) && <><TreatmentAdvisorCards code={result.predicted_disease} confidence={result.confidence_percentage} uncertain={result.uncertain} compact /><Link className="button button-outline" to={`/app/treatments?code=${encodeURIComponent(result.predicted_disease)}&confidence=${result.confidence_percentage ?? ''}&uncertain=${result.uncertain}`}>{t('Compare treatment choices')} <ArrowUpRight size={17} /></Link></>}
           {result.uncertain && <div className="advisor-notice"><strong>{t('Diagnosis is uncertain')}</strong><p>{t('Retake a clear image or ask an agricultural expert to verify the disease before choosing a treatment.')}</p></div>}
-          {result.scan_id !== null && <Link className="text-link" to={`/app/history/${result.scan_id}`}>{t('View saved scan')} <ArrowUpRight size={15} /></Link>}
+          {result.success && <Link className="text-link" to="/app/history">{t('View saved scan')} <ArrowUpRight size={15} /></Link>}
         </div> : <Empty title="Waiting for a leaf photo" description="Your result and any uncertainty warning will appear here." />}
       </section>
     </div></>

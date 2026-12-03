@@ -26,7 +26,7 @@ Copy-Item .env.example .env
 
 Set `JWT_SECRET` in `.env` to the generated value. Update `DATABASE_URL` with your PostgreSQL credentials and database name. Use the `postgresql+psycopg` driver, and percent-encode any reserved characters in the password. Shell environment variables take precedence over `.env`. Alembic uses the same database URL validation and can run without a JWT secret. Configure `CORS_ORIGINS` as a comma-separated list of trusted origins.
 
-For real AI farming conversations and automatic speech transcription, set `AI_API_KEY` in `backend/.env` to a server-side OpenAI API key. Keep it out of frontend variables and source control. `AI_MODEL`, `AI_TRANSCRIPTION_MODEL`, and `AI_SPEECH_MODEL` can override the defaults. Without the key, the assistant reports that AI is not configured and does not create a fabricated answer. Browser speech output remains available for saved answers where the device provides a voice.
+For real AI farming conversations, transcription, and generated speech, set `AI_API_KEY` in `backend/.env` to a server-side OpenAI API key. Keep it out of frontend variables and source control. `AI_MODEL`, `AI_TRANSCRIPTION_MODEL`, and `AI_SPEECH_MODEL` can override the defaults. Without the key, provider endpoints return a clear configuration error rather than fabricating a response; browser speech synthesis is used as a fallback when playing an actual answer.
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
@@ -62,6 +62,7 @@ Authentication requests are limited per client IP and application process. The l
 | `/field/alerts`, `/field/alerts/{id}/acknowledgement` | GET on collection. PUT on acknowledgement. | Private. Lists and acknowledges stored alerts. Automatic risk evaluation requires a separate producer. |
 | `/detection` | POST | Private. Multipart field image and crop context from expected_crop or an owned crop_id. Stores accepted classifications. |
 | `/detection/predict` | POST | Private. Accepts multipart image and optional crop_name and farm_id query parameters. Returns 201 for an accepted scan or 200 when the classifier abstains. |
+| `/detection/public-predict` | POST | Public. Accepts a multipart image and optional crop_name. Limited to five requests per client IP per minute. Returns a screening result without saving the image or result. |
 | `/detection/history`, `/detection/history/{scan_id}` | GET on collection. GET, DELETE on item. | Private. Returns the current farmer's scans, including the image reference where available. DELETE returns 204. |
 | `/history`, `/history/{id}` | GET on collection. GET, DELETE on item. | Private. Lists, retrieves and deletes the user's scans. |
 | `/diseases`, `/diseases/{id}` | GET | Public. Reads the curated disease catalog. |
@@ -69,9 +70,9 @@ Authentication requests are limited per client IP and application process. The l
 | `/treatments/sources`, `/treatments/by-code/{code}`, `/treatments/{disease_id}`, `/treatments/{disease_id}/compare` | GET | Public. Serves reviewed source-backed treatment guidance, price availability and comparisons from `app/data/treatment_advisor.json`. Disease-ID routes resolve through the disease catalog. `/treatments/entry/{id}` retains access to a legacy treatment row. |
 | `/weather` | GET | Public. Accepts latitude, longitude and optional days (1 to 7). Fetches live current weather and hourly forecasts in UTC. Returns 502 on upstream failure. |
 | `/chatbot/messages`, `/chatbot/messages/{id}` | GET, POST on collection. DELETE on item. | Private. Accepts question. Currently matches a lowercase disease code to curated data. Unmatched questions are stored with a null answer. |
-| `/voice-assistant/chat` | POST | Private. Uses the configured AI provider, recent conversation, selected farm/crop, latest owned scan, and recent saved weather observation when available. Persists the AI response after a successful provider reply. |
-| `/voice-assistant/speech-to-text` | POST | Private. Accepts a WebM, MP4, MP3, WAV, OGG, or FLAC recording up to 10 MiB; detects the spoken language using the configured transcription model. |
-| `/voice-assistant/text-to-speech` | POST | Private. Generates MP3 speech through the configured AI provider. The frontend falls back to device speech synthesis if provider speech is unavailable. |
+| `/voice-assistant/chat` | POST | Public without a bearer token (10 requests per client IP per minute): uses the configured AI provider and bounded client-supplied conversation context without storing it. With a valid token, adds saved farm/crop/scan/weather context and persists the reply. |
+| `/voice-assistant/speech-to-text` | POST | Public and limited to five requests per client IP per minute. Accepts WebM, MP4, MP3, WAV, OGG, or FLAC audio up to 10 MiB; detects language through the configured transcription model. |
+| `/voice-assistant/text-to-speech` | POST | Public and limited to 20 requests per client IP per minute. Generates MP3 speech through the configured AI provider. The frontend falls back to device speech synthesis if provider speech is unavailable. |
 | `/voice-assistant/history` | GET, DELETE | Private. Lists the current farmer's saved assistant conversation or clears it. |
 
 The migration starts with an empty catalog. Import vetted disease and treatment data through a database maintenance workflow before using catalog or chatbot lookup. The treatment advisor has a separate reviewed reference catalog; current verified coverage includes tomato early blight only. Uncovered disease codes return no recommendation. Treatment prices currently display unavailable because no dependable current retail price source was verified. The weather endpoint provides a live response. The weather-record table supports a future observation ingestion workflow.

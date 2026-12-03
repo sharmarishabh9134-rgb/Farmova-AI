@@ -60,4 +60,15 @@ def current_user(
     return user
 
 
+def optional_current_user(
+    request: Request,
+    db: Db,
+    credential: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> User | None:
+    if credential is None:
+        return None
+    return current_user(request, db, credential)
+
+
 CurrentUser = Annotated[User, Depends(current_user)]
+OptionalUser = Annotated[User | None, Depends(optional_current_user)]

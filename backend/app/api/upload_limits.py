@@ -8,6 +8,7 @@ MAX_VOICE_AUDIO_BYTES = 10 * 1024 * 1024
 UPLOAD_PATH_LIMITS = {
     "/api/v1/detection": MAX_REQUEST_BYTES,
     "/api/v1/detection/predict": MAX_REQUEST_BYTES,
+    "/api/v1/detection/public-predict": MAX_REQUEST_BYTES,
     "/api/v1/voice-assistant/speech-to-text": MAX_VOICE_AUDIO_BYTES + 65_536,
 }
 UPLOAD_PATHS = set(UPLOAD_PATH_LIMITS)
