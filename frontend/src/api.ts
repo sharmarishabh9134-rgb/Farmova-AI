@@ -73,5 +73,5 @@ export type Weather = {
 }
 export const diseaseName = (name: string | null) => name ? name.split('___').at(-1)?.replaceAll('_', ' ').trim() || name : 'Unavailable'
 export const isHealthy = (scan: Scan) => scan.predicted_disease?.split('___').at(-1)?.toLowerCase() === 'healthy'
-export const dateLabel = (date: string) => new Date(date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+export const dateLabel = (date: string) => new Date(date).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 export const weatherPath = (farm: Farm) => `/weather?latitude=${farm.latitude}&longitude=${farm.longitude}&days=3`

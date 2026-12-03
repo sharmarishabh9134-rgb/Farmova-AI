@@ -7,6 +7,7 @@ import { api, errorText, useResource } from '../api'
 import type { Alert, Farm, Zone } from '../api'
 import { useAuth } from '../auth'
 import { Empty, Loading, Notice, PageTitle } from '../components/ui'
+import { useLanguage } from '../i18n'
 
 type Plot = { id: number; name: string; area?: number; alert?: boolean }
 const demo: Plot[] = ['Orchard', 'Vegetable beds', 'Cover crops', 'Greenhouse rows', 'Market garden', 'Nursery'].map((name, index) => ({ id: -index - 1, name }))
@@ -41,6 +42,7 @@ function FarmScene({ plots, selected, choose }: { plots: Plot[]; selected?: numb
 }
 
 export default function Field() {
+  const { t } = useLanguage()
   const { token } = useAuth()
   const zones = useResource<Zone[]>(token ? '/field/zones' : null)
   const farms = useResource<Farm[]>(token ? '/farms' : null)
@@ -57,15 +59,15 @@ export default function Field() {
   const plots = demoMode ? demo : live.map(zone => ({ id: zone.id, name: zone.name, area: zone.area_hectares, alert: alerts.data?.some(alert => alert.zone_id === zone.id && !alert.acknowledged) }))
   const current = plots.find(plot => plot.id === selected)
   const currentAlerts = current && !demoMode ? alerts.data?.filter(alert => alert.zone_id === current.id && !alert.acknowledged) : []
-  return <><PageTitle title="3D Field View" description="Rotate, zoom, and select a crop zone to inspect its records." action={token && <button className="button button-outline" onClick={() => { setShowDemo(!demoMode); setSelected(undefined) }}><Box size={17} /> {demoMode ? 'Show my fields' : 'Open demo farm'}</button>} />
+  return <><PageTitle title="3D Field View" description="Rotate, zoom, and select a crop zone to inspect its records." action={token && <button className="button button-outline" onClick={() => { setShowDemo(!demoMode); setSelected(undefined) }}><Box size={17} /> {t(demoMode ? 'Show my fields' : 'Open demo farm')}</button>} />
     {!demoMode && <>{zones.error && <Notice retry={zones.refresh}>{zones.error}</Notice>}{farms.error && <Notice retry={farms.refresh}>{farms.error}</Notice>}{alerts.error && <Notice retry={alerts.refresh}>{alerts.error}</Notice>}
-      {farm && <label className="standalone-label">Farm<select value={farm.id} onChange={event => { setFarmId(Number(event.target.value)); setSelected(undefined); setReset(reset + 1) }}>{farms.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}</>}
-    <div className="dashboard-grid scanner-grid"><section className="panel field-panel"><header className="panel-head"><h2>{demoMode ? 'Demo farm' : farm?.name || 'Your field'}</h2>{plots.length > 0 && <button className="text-link" onClick={() => setReset(reset + 1)}><RotateCcw size={16} /> Reset view</button>}</header>
+      {farm && <label className="standalone-label">{t('Farm')}<select value={farm.id} onChange={event => { setFarmId(Number(event.target.value)); setSelected(undefined); setReset(reset + 1) }}>{farms.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}</>}
+    <div className="dashboard-grid scanner-grid"><section className="panel field-panel"><header className="panel-head"><h2>{demoMode ? t('Demo farm') : farm?.name || t('Your field')}</h2>{plots.length > 0 && <button className="text-link" onClick={() => setReset(reset + 1)}><RotateCcw size={16} /> {t('Reset view')}</button>}</header>
       {plots.length ? <><div className="field-canvas"><SceneBoundary key={`${demoMode}:${reset}`}><FarmScene plots={plots} selected={selected} choose={setSelected} /></SceneBoundary></div>
-        <p className="muted">{demoMode ? 'Demo data · Illustrative zones and layout.' : 'Illustrative layout · Zone names, areas and alerts come from your account.'}</p>
-        <div className="suggestions" aria-label="Select zone">{plots.map(plot => <button aria-pressed={plot.id === selected} className="tag" key={plot.id} onClick={() => setSelected(plot.id)}>{plot.name}</button>)}</div></> :
-        zones.loading || farms.loading ? <Loading /> : <Empty title="No zones to visualize" action={<button className="button button-outline" onClick={() => setShowDemo(true)}>Open demo farm</button>} />}
-    </section><section className="panel"><header className="panel-head"><h2>Zone information</h2></header>{error && <Notice>{error}</Notice>}
-      {current ? <><h3>{current.name}</h3>{current.area != null && <p>{current.area} ha</p>}<p>{demoMode ? 'Demo zone · No measured crop health.' : current.alert ? 'Active field alerts recorded.' : alerts.loading ? 'Checking field alerts…' : alerts.error ? 'Field alerts unavailable.' : 'No active field alerts recorded. Crop health is unassessed.'}</p>
-      {currentAlerts?.map(alert => <article className="treatment-entry" key={alert.id}><span className="tag tag-warning">{alert.severity}</span><p>{alert.message}</p><button className="text-link" disabled={saving} onClick={async () => { setSaving(true); setError(''); try { await api.put(`/field/alerts/${alert.id}/acknowledgement`); alerts.refresh() } catch (reason) { setError(errorText(reason)) } finally { setSaving(false) } }}>Acknowledge alert</button></article>)}</> : <Empty title="Select a zone" />}</section></div></>
+        <p className="muted">{t(demoMode ? 'Demo data · Illustrative zones and layout.' : 'Illustrative layout · Zone names, areas and alerts come from your account.')}</p>
+        <div className="suggestions" aria-label={t('Select zone')}>{plots.map(plot => <button aria-pressed={plot.id === selected} className="tag" key={plot.id} onClick={() => setSelected(plot.id)}>{plot.name}</button>)}</div></> :
+        zones.loading || farms.loading ? <Loading /> : <Empty title="No zones to visualize" action={<button className="button button-outline" onClick={() => setShowDemo(true)}>{t('Open demo farm')}</button>} />}
+    </section><section className="panel"><header className="panel-head"><h2>{t('Zone information')}</h2></header>{error && <Notice>{error}</Notice>}
+      {current ? <><h3>{current.name}</h3>{current.area != null && <p>{current.area} ha</p>}<p>{t(demoMode ? 'Demo zone · No measured crop health.' : current.alert ? 'Active field alerts recorded.' : alerts.loading ? 'Checking field alerts…' : alerts.error ? 'Field alerts unavailable.' : 'No active field alerts recorded. Crop health is unassessed.')}</p>
+      {currentAlerts?.map(alert => <article className="treatment-entry" key={alert.id}><span className="tag tag-warning">{alert.severity}</span><p>{alert.message}</p><button className="text-link" disabled={saving} onClick={async () => { setSaving(true); setError(''); try { await api.put(`/field/alerts/${alert.id}/acknowledgement`); alerts.refresh() } catch (reason) { setError(errorText(reason)) } finally { setSaving(false) } }}>{t('Acknowledge alert')}</button></article>)}</> : <Empty title="Select a zone" />}</section></div></>
 }

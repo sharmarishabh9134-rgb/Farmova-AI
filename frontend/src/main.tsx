@@ -8,6 +8,7 @@ import { Empty, Loading } from './components/ui'
 import Landing from './pages/Landing'
 import AuthPage from './pages/AuthPage'
 import { GuestAssistant, GuestFarms, GuestHistory, GuestTreatment } from './pages/GuestTools'
+import { LanguageProvider } from './i18n'
 import './styles.css'
 
 const Overview = lazy(() => import('./pages/Overview'))
@@ -47,5 +48,5 @@ function App() {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode><BrowserRouter basename={import.meta.env.BASE_URL}><AuthProvider><App /></AuthProvider></BrowserRouter></StrictMode>,
+  <StrictMode><BrowserRouter basename={import.meta.env.BASE_URL}><AuthProvider><LanguageProvider><App /></LanguageProvider></AuthProvider></BrowserRouter></StrictMode>,
 )
