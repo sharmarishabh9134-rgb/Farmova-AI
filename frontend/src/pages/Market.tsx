@@ -1,114 +1,149 @@
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, BadgeIndianRupee, Landmark, RefreshCw, Store, TrendingUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useResource } from '../api'
-import type { MarketComparison, MarketCrop } from '../api'
+import { hostedApiConfigured, useResource } from '../api'
+import type { MarketComparison } from '../api'
 import { Empty, Loading, Notice, PageTitle } from '../components/ui'
 import { useLanguage } from '../i18n'
+import mspData from '../data/msp_historical.json'
 
-const money = (value: number) => '₹' + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(value)
+type MspGroup = typeof mspData.groups[number]
+const money = (value: number, digits = 0) => '₹' + new Intl.NumberFormat('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
+const groupKey = (group: MspGroup) => group.crop_id + '::' + group.variety
+const liveMarketCrops = new Set(['paddy', 'wheat', 'maize', 'soybean', 'cotton', 'groundnut', 'tur', 'moong', 'urad', 'gram', 'lentil'])
 
 export default function Market() {
   const { t } = useLanguage()
-  const crops = useResource<MarketCrop[]>('/market/crops')
-  const [crop, setCrop] = useState('paddy')
-  const selectedCrop = crops.data?.find(item => item.id === crop)
+  const groups = mspData.groups as MspGroup[]
+  const [selection, setSelection] = useState(() => groupKey(groups[0]))
+  const selectedGroup = groups.find(group => groupKey(group) === selection) || groups[0]
+  const [year, setYear] = useState(selectedGroup.years.at(-1) || '')
   const [state, setState] = useState('')
   const [district, setDistrict] = useState('')
   const [market, setMarket] = useState('')
+  const yearIndex = selectedGroup.years.indexOf(year)
+  const selectedPrice = yearIndex >= 0 ? selectedGroup.msp[yearIndex] : selectedGroup.msp.at(-1)!
+  const isLatestMsp = year === selectedGroup.years.at(-1)
+  const canFetchLive = hostedApiConfigured && isLatestMsp && liveMarketCrops.has(selectedGroup.crop_id)
   const comparisonQuery = useMemo(() => {
     const params = new URLSearchParams({
-      crop,
-      season: selectedCrop?.season.toLowerCase() || 'kharif',
-      marketing_year: selectedCrop?.marketing_year || '2026-27',
+      crop: selectedGroup.crop_id,
+      season: selectedGroup.season.toLowerCase(),
+      marketing_year: year,
+      variety: selectedGroup.variety,
     })
     if (state) params.set('state', state)
     if (district) params.set('district', district)
     if (market) params.set('market', market)
     return params.toString()
-  }, [crop, selectedCrop, state, district, market])
-  const comparison = useResource<MarketComparison>('/market/comparison?' + comparisonQuery)
+  }, [selectedGroup, year, state, district, market])
+  const comparison = useResource<MarketComparison>(canFetchLive ? '/market/comparison?' + comparisonQuery : null)
   const current = comparison.data?.comparison
   const report = comparison.data?.price_report
   const records = report?.records || []
-  const history = market ? [...records].reverse().map(record => ({ date: record.arrival_date, price: record.modal_price })) : []
+  const marketHistory = market ? [...records].reverse().map(record => ({ date: record.arrival_date, price: record.modal_price })) : []
+  const mspHistory = selectedGroup.years.map((marketingYear, index) => ({
+    date: marketingYear, price: selectedGroup.msp[index],
+  }))
   const stale = current?.mandi.stale || comparison.data?.price_data_stale
-  const priceError = comparison.error
-  const retry = () => comparison.refresh()
+
+  function selectGroup(nextKey: string) {
+    const next = groups.find(group => groupKey(group) === nextKey)
+    if (!next) return
+    setSelection(nextKey)
+    setYear(next.years.at(-1) || '')
+    setState('')
+    setDistrict('')
+    setMarket('')
+  }
 
   return <>
-    <PageTitle title="Market Intelligence" description="Compare official mandi prices with the Government of India MSP for the selected crop season." action={
-      <button type="button" className="button button-dark" onClick={retry} disabled={comparison.loading}>
+    <PageTitle title="Market Intelligence" description="Browse official historical MSPs and compare the latest announced rate with mandi prices when the live market service is connected." action={
+      <button type="button" className="button button-dark" onClick={() => comparison.refresh()} disabled={!canFetchLive || comparison.loading}>
         <RefreshCw size={17} />{t('Refresh prices')}
       </button>
     } />
     <section className="panel market-filters" aria-label={t('Market filters')}>
-      <label>{t('Crop')}
-        <select value={crop} onChange={event => { setCrop(event.target.value); setState(''); setDistrict(''); setMarket('') }}>
-          {(crops.data || []).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
+      <label>Crop / variety
+        <select value={selection} onChange={event => selectGroup(event.target.value)}>
+          {groups.map(group => <option key={groupKey(group)} value={groupKey(group)}>{group.crop} — {group.variety}</option>)}
         </select>
       </label>
-      <label>{t('State')}
-        <select value={state} onChange={event => { setState(event.target.value); setDistrict(''); setMarket('') }}>
-          <option value="">{t('All available states')}</option>
+      <label>Marketing season
+        <input value={selectedGroup.season} readOnly aria-label="Marketing season" />
+      </label>
+      <label>Marketing year
+        <select value={year} onChange={event => setYear(event.target.value)}>
+          {selectedGroup.years.map(value => <option key={value} value={value}>{value}</option>)}
+        </select>
+      </label>
+      <label>State
+        <select value={state} onChange={event => { setState(event.target.value); setDistrict(''); setMarket('') }} disabled={!canFetchLive || !report}>
+          <option value="">{canFetchLive ? 'All available states' : 'Live mandi service unavailable'}</option>
           {(report?.states || []).map(item => <option key={item} value={item}>{item}</option>)}
         </select>
       </label>
-      <label>{t('District')}
-        <select value={district} onChange={event => { setDistrict(event.target.value); setMarket('') }} disabled={!state}>
-          <option value="">{t('All available districts')}</option>
+      <label>District
+        <select value={district} onChange={event => { setDistrict(event.target.value); setMarket('') }} disabled={!canFetchLive || !state}>
+          <option value="">All available districts</option>
           {(report?.districts || []).map(item => <option key={item} value={item}>{item}</option>)}
         </select>
       </label>
-      <label>{t('Mandi / market')}
-        <select value={market} onChange={event => setMarket(event.target.value)} disabled={!district}>
-          <option value="">{t('All available mandis')}</option>
+      <label>Mandi / market
+        <select value={market} onChange={event => setMarket(event.target.value)} disabled={!canFetchLive || !district}>
+          <option value="">All available mandis</option>
           {(report?.markets || []).map(item => <option key={item} value={item}>{item}</option>)}
         </select>
       </label>
     </section>
-    {selectedCrop && <p className="market-season"><span>{t('MSP season')}</span> {selectedCrop.season} · {t('Marketing year')} {selectedCrop.marketing_year}</p>}
-    {crops.error && <Notice retry={crops.refresh}>{crops.error}</Notice>}
-    {priceError && <Notice retry={retry}>{priceError}</Notice>}
-    {comparison.loading && !current && <section className="panel"><Loading label="Loading official market prices…" /></section>}
-    {!priceError && !comparison.loading && !current && <section className="panel"><Empty title="No matching official mandi price is available" description="Try another crop or location. Mandi prices may not be reported every day." /></section>}
-    {current && <section className="market-dashboard" aria-live="polite">
+    <p className="market-season"><span>MSP season and year:</span> {selectedGroup.season} · {year} · {selectedGroup.variety}</p>
+
+    {!hostedApiConfigured && <div className="market-connect-note"><AlertTriangle size={18} /><span><b>Historical MSP data is ready.</b> Live mandi prices need a deployed Farmova API and a data.gov.in API key; this dataset contains MSP values only.</span></div>}
+    {hostedApiConfigured && !liveMarketCrops.has(selectedGroup.crop_id) && <div className="market-connect-note"><AlertTriangle size={18} /><span>Historical MSP is available for this crop. Live mandi price matching is not enabled for this crop yet.</span></div>}
+    {hostedApiConfigured && !isLatestMsp && <div className="market-connect-note"><AlertTriangle size={18} /><span>This is a historical MSP year. The page does not compare it with a current mandi price.</span></div>}
+    {canFetchLive && comparison.error && <Notice retry={comparison.refresh}>{comparison.error}</Notice>}
+    {canFetchLive && comparison.loading && <section className="panel"><Loading label="Loading current official mandi prices…" /></section>}
+
+    <section className="market-dashboard" aria-live="polite">
       <article className="panel market-price-card">
         <div className="market-card-heading"><span className="market-icon"><Store size={21} /></span><span>{t('Mandi price')}</span></div>
-        <strong className="market-value">{money(current.mandi.modal_price)}<small>/{t('quintal')}</small></strong>
-        <div className="market-crop-line">{current.mandi.commodity}{current.mandi.variety ? ' · ' + current.mandi.variety : ''}</div>
-        <div className="market-location"><b>{current.mandi.market}</b><span>{current.mandi.district}, {current.mandi.state}</span></div>
-        <div className="market-detail">{t('Reported arrival date')}: {current.mandi.arrival_date}</div>
-        <div className="market-detail">{t('Range')}: {current.mandi.min_price == null ? '—' : money(current.mandi.min_price)}–{current.mandi.max_price == null ? '—' : money(current.mandi.max_price)}</div>
+        {current ? <>
+          <strong className="market-value">{money(current.mandi.modal_price)}<small>/{t('quintal')}</small></strong>
+          <div className="market-crop-line">{current.mandi.commodity}{current.mandi.variety ? ' · ' + current.mandi.variety : ''}</div>
+          <div className="market-location"><b>{current.mandi.market}</b><span>{current.mandi.district}, {current.mandi.state}</span></div>
+          <div className="market-detail">{t('Reported arrival date')}: {current.mandi.arrival_date}</div>
+          <div className="market-detail">{t('Range')}: {current.mandi.min_price == null ? '—' : money(current.mandi.min_price)}–{current.mandi.max_price == null ? '—' : money(current.mandi.max_price)}</div>
+        </> : <div className="market-missing-price"><strong>Live mandi price unavailable</strong><p>{!hostedApiConfigured ? 'Connect the hosted market service to load a verified AGMARKNET price.' : 'No matching live record is available for this selection.'}</p></div>}
       </article>
-      <article className={'panel market-compare-card status-' + current.status}>
+      <article className="panel market-compare-card">
         <div className="market-card-heading"><span className="market-icon"><Landmark size={21} /></span><span>{t('Official MSP')}</span></div>
-        <strong className="market-value">{money(current.msp.price_per_quintal)}<small>/{t('quintal')}</small></strong>
-        <div className="market-crop-line">{current.msp.season} · {t('Marketing year')} {current.msp.marketing_year}</div>
-        <div className="market-difference">
+        <strong className="market-value">{money(selectedPrice)}<small>/{t('quintal')}</small></strong>
+        <div className="market-crop-line">{selectedGroup.crop} · {selectedGroup.variety}</div>
+        <div className="market-crop-line">{selectedGroup.season} · {year}</div>
+        <div className="market-detail">Derived equivalents: {money(selectedPrice / 100, 2)}/kg · {money(selectedPrice / 2, 2)}/50 kg</div>
+        {current && <><div className="market-difference">
           {current.status === 'below' ? <ArrowDownRight size={19} /> : current.status === 'above' ? <ArrowUpRight size={19} /> : <TrendingUp size={18} />}
           {money(Math.abs(current.difference_per_quintal))} {current.status === 'at' ? t('difference') : current.status === 'below' ? t('below MSP') : t('above MSP')}
-        </div>
-        <div className="market-status" role="status">{t(current.message)}</div>
+        </div><div className="market-status" role="status">{t(current.message)}</div></>}
       </article>
       {stale && <div className="market-stale" role="status"><AlertTriangle size={18} />{t('The latest market report is for an earlier arrival date; check the source for newer updates.')}</div>}
       <section className="panel market-chart">
-        <div className="panel-head"><div><h2>{t('Reported modal-price history')}</h2><p>{t('Only official records returned for this selection are shown.')}</p></div><TrendingUp size={21} /></div>
-        {history.length > 1 ? <div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={history} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
+        <div className="panel-head"><div><h2>{marketHistory.length > 1 ? t('Reported modal-price history') : 'Official MSP history'}</h2><p>{marketHistory.length > 1 ? t('Only official records returned for this selection are shown.') : 'Historical government MSP values for the selected crop and variety.'}</p></div><TrendingUp size={21} /></div>
+        <div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={marketHistory.length > 1 ? marketHistory : mspHistory} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
           <defs><linearGradient id="marketPriceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#248b58" stopOpacity={0.2} /><stop offset="95%" stopColor="#248b58" stopOpacity={0} /></linearGradient></defs>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e6ede5" />
           <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={22} />
           <YAxis tick={{ fontSize: 11 }} width={65} tickFormatter={value => '₹' + value} />
-          <Tooltip formatter={value => [money(Number(value)), t('Modal price')]} />
+          <Tooltip formatter={value => [money(Number(value)), marketHistory.length > 1 ? t('Modal price') : 'MSP per quintal']} />
           <Area type="monotone" dataKey="price" stroke="#19794b" strokeWidth={2.5} fill="url(#marketPriceFill)" />
-        </AreaChart></ResponsiveContainer></div> : <p className="market-chart-empty">{t(market ? 'A history chart will appear when the official source returns multiple records for this mandi and crop.' : 'Select a mandi to view its reported price history.')}</p>}
+        </AreaChart></ResponsiveContainer></div>
       </section>
       <section className="market-source panel">
-        <div><BadgeIndianRupee size={20} /><b>{t('Data sources and update time')}</b></div>
-        <p><a href={report?.source_url} target="_blank" rel="noopener noreferrer">{report?.source}</a> · {t('retrieved')} {new Date(report!.retrieved_at).toLocaleString()}</p>
-        <p>{t('MSP source')}: <a href={current.msp.source_url} target="_blank" rel="noopener noreferrer">{current.msp.source}</a></p>
-        <small>{current.disclaimer}</small>
+        <div><BadgeIndianRupee size={20} /><b>Data sources and update time</b></div>
+        <p>MSP source: <a href={mspData.source_url} target="_blank" rel="noopener noreferrer">{mspData.source}</a> · Reference date {mspData.reference_date}</p>
+        {report && <p><a href={report.source_url} target="_blank" rel="noopener noreferrer">{report.source}</a> · retrieved {new Date(report.retrieved_at).toLocaleString()}</p>}
+        <small>Derived per-kg and 50-kg figures are calculations from the official per-quintal MSP. MSP is an announced support price, not a guaranteed sale price.</small>
       </section>
-    </section>}
+    </section>
   </>
 }

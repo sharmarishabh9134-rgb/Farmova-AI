@@ -2,6 +2,7 @@ import axios, { AxiosError } from 'axios'
 import { useCallback, useEffect, useState } from 'react'
 
 const missingHostedApi = import.meta.env.VITE_GITHUB_PAGES === 'true' && !import.meta.env.VITE_API_BASE_URL
+export const hostedApiConfigured = !missingHostedApi
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1',
@@ -87,7 +88,7 @@ export type MarketPrices = {
 export type MarketComparison = {
   comparison: {
     mandi: MarketRecord
-    msp: { crop: string; season: string; marketing_year: string; price_per_quintal: number; source: string; source_url: string }
+    msp: { crop: string; variety: string; season: string; marketing_year: string; price_per_quintal: number; source: string; source_url: string; reference_date: string }
     difference_per_quintal: number; status: 'below' | 'at' | 'above'; message: string; disclaimer: string
   }
   price_report: MarketPrices

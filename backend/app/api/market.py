@@ -51,11 +51,12 @@ async def prices(
 @router.get("/msp")
 def msp(
     crop: Annotated[str, Query(min_length=2, max_length=30)],
-    season: Annotated[str, Query(pattern="^(?i:kharif|rabi)$")],
+    season: Annotated[str, Query(pattern="^(?i:kharif|rabi|commercial)$")],
     marketing_year: Annotated[str, Query(pattern="^20[0-9]{2}-[0-9]{2}$")],
+    variety: Annotated[str | None, Query(max_length=100)] = None,
 ):
     try:
-        return get_msp(crop.lower(), season, marketing_year)
+        return get_msp(crop.lower(), season, marketing_year, variety)
     except KeyError as exc:
         raise HTTPException(404, str(exc).strip("'")) from None
 
@@ -64,21 +65,22 @@ def msp(
 async def comparison(
     request: Request,
     crop: Annotated[str, Query(min_length=2, max_length=30)],
-    season: Annotated[str, Query(pattern="^(?i:kharif|rabi)$")],
+    season: Annotated[str, Query(pattern="^(?i:kharif|rabi|commercial)$")],
     marketing_year: Annotated[str, Query(pattern="^20[0-9]{2}-[0-9]{2}$")],
+    variety: Annotated[str | None, Query(max_length=100)] = None,
     state: Annotated[str | None, Query(max_length=100)] = None,
     district: Annotated[str | None, Query(max_length=100)] = None,
     market: Annotated[str | None, Query(max_length=100)] = None,
 ):
     try:
-        selected_msp = get_msp(crop.lower(), season, marketing_year)
+        selected_msp = get_msp(crop.lower(), season, marketing_year, variety)
     except KeyError as exc:
         raise HTTPException(404, str(exc).strip("'")) from None
     try:
         settings, client = configured_client(request)
         report = await fetch_prices(
             client, settings.data_gov_in_api_key,
-            crop.lower(), state, district, market,
+            crop.lower(), state, district, market, variety=variety,
         )
     except MarketNotConfigured:
         raise HTTPException(503, "Market data needs a DATA_GOV_IN_API_KEY configured on the backend.") from None

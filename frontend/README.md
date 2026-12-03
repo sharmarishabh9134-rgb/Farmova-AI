@@ -35,6 +35,8 @@ In the GitHub repository, open **Settings → Pages** and select **GitHub Action
 
 The Pages deployment serves the frontend. To enable sign-in and the farmer workspace on Pages, deploy FastAPI separately over HTTPS, set the repository Actions variable `VITE_API_BASE_URL` to its full `/api/v1` URL, add the Pages origin to the backend's `CORS_ORIGINS`, and rerun the workflow.
 
+Market Intelligence keeps the official historical MSP reference data available on Pages without an API connection. Live mandi prices and comparisons require both the hosted API URL above and a server-side `DATA_GOV_IN_API_KEY`; without them the page shows MSP history and an explanatory notice rather than duplicate configuration errors.
+
 | Screen | Backend |
 | --- | --- |
 | Registration, login, sign out | `/auth/register`, `/auth/login`, `/auth/logout` |

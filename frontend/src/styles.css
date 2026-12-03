@@ -295,12 +295,16 @@ th { color: var(--muted); }
 .field-photo figcaption { position: absolute; inset: auto 0 0; padding: 24px 12px 10px; color: #fff; font-size: 12px; background: linear-gradient(transparent, rgb(0 0 0 / 65%)); }
 .field-photo figcaption a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .field-panel > .muted { margin-top: 9px; }
-.market-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.market-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
 .market-filters label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 650; }
 .market-filters select { min-width: 0; width: 100%; border: 1px solid #cbd9ca; border-radius: 8px; padding: 10px 11px; background: #fff; color: var(--forest); }
 .market-filters select:disabled { background: #f4f6f1; color: #879487; }
 .market-season { margin: -7px 0 3px; color: var(--muted); font-size: 13px; }
 .market-season span { font-weight: 700; color: var(--forest); }
+.market-connect-note { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0; padding: 13px 15px; color: #75550b; background: #fff9e9; border: 1px solid #f0d89c; border-radius: 10px; font-size: 13px; }
+.market-connect-note svg { flex: 0 0 auto; margin-top: 1px; }
+.market-missing-price { margin-top: 30px; color: var(--forest); }
+.market-missing-price p { margin-top: 6px; color: var(--muted); font-size: 13px; }
 .market-dashboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .market-price-card, .market-compare-card { min-height: 235px; }
 .market-card-heading { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 14px; font-weight: 650; }

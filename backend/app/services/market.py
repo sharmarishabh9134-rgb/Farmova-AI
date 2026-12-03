@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 import time
 from datetime import date, datetime
+from functools import lru_cache
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -13,10 +16,7 @@ MARKET_RESOURCE_ID = "35985678-0d79-46b4-9ed6-6f13308a1d24"
 MARKET_API_URL = f"https://api.data.gov.in/resource/{MARKET_RESOURCE_ID}"
 MARKET_SOURCE = "AGMARKNET, Directorate of Marketing & Inspection via data.gov.in"
 MARKET_SOURCE_URL = "https://data.gov.in/resource/variety-wise-daily-market-prices-data-commodity"
-MSP_SOURCE_URLS = {
-    ("kharif", "2026-27"): "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2260618&lang=1&reg=48",
-    ("rabi", "2027-28"): "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=160617&lang=1&reg=3",
-}
+MSP_DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "msp_historical.json"
 INDIA = ZoneInfo("Asia/Kolkata")
 CACHE_TTL_SECONDS = 900
 _cache: dict[tuple, tuple[float, object]] = {}
@@ -66,11 +66,13 @@ class PriceReport(BaseModel):
 
 class MspRecord(BaseModel):
     crop: str
+    variety: str
     season: str
     marketing_year: str
     price_per_quintal: int
-    source: str = "Government of India, Ministry of Agriculture & Farmers Welfare (PIB)"
+    source: str
     source_url: str
+    reference_date: str
 
 
 class Comparison(BaseModel):
@@ -97,19 +99,21 @@ _CROPS: dict[str, dict] = {
     "lentil": {"name": "Lentil (Masur)", "season": "Rabi", "year": "2027-28", "terms": ["Masur", "Lentil"]},
 }
 
-_MSP = {
-    ("paddy", "kharif", "2026-27"): 2441,
-    ("wheat", "rabi", "2027-28"): 2610,
-    ("maize", "kharif", "2026-27"): 2410,
-    ("soybean", "kharif", "2026-27"): 5708,
-    ("cotton", "kharif", "2026-27"): 8267,
-    ("groundnut", "kharif", "2026-27"): 7517,
-    ("tur", "kharif", "2026-27"): 8450,
-    ("moong", "kharif", "2026-27"): 8780,
-    ("urad", "kharif", "2026-27"): 8200,
-    ("gram", "rabi", "2027-28"): 5958,
-    ("lentil", "rabi", "2027-28"): 7390,
+_DEFAULT_VARIETY = {
+    "paddy": "common", "jowar": "hybrid", "cotton": "medium staple",
+    "copra": "milling copra",
 }
+
+
+@lru_cache(maxsize=1)
+def _msp_dataset() -> dict:
+    dataset = json.loads(MSP_DATA_PATH.read_text(encoding="utf-8"))
+    for group in dataset["groups"]:
+        if len(group["years"]) != len(group["msp"]) or not group["years"]:
+            raise ValueError("MSP historical dataset has mismatched seasons and prices")
+        if any(not isinstance(value, int) or value <= 0 for value in group["msp"]):
+            raise ValueError("MSP historical prices must be positive integer rupees per quintal")
+    return dataset
 
 
 def list_crops() -> list[CropOption]:
@@ -120,16 +124,33 @@ def list_crops() -> list[CropOption]:
     ]
 
 
-def get_msp(crop: str, season: str, marketing_year: str) -> MspRecord:
+def _normalized_variety(value: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", value.lower())
+
+
+def get_msp(crop: str, season: str, marketing_year: str, variety: str | None = None) -> MspRecord:
     key = crop.lower()
     season_key = season.lower()
-    amount = _MSP.get((key, season_key, marketing_year))
-    source_url = MSP_SOURCE_URLS.get((season_key, marketing_year))
-    if amount is None or source_url is None or key not in _CROPS:
+    groups = [group for group in _msp_dataset()["groups"]
+              if group["crop_id"] == key and group["season"].lower() == season_key]
+    selected_variety = variety
+    if selected_variety:
+        wanted = _normalized_variety(selected_variety)
+        groups = [group for group in groups if _normalized_variety(group["variety"]) == wanted]
+    elif groups:
+        preferred = _DEFAULT_VARIETY.get(key)
+        if preferred:
+            groups = [group for group in groups if _normalized_variety(group["variety"]) == _normalized_variety(preferred)] or groups
+    group = groups[0] if groups else None
+    if group is None or marketing_year not in group["years"]:
         raise KeyError("No official MSP is available for that crop, season, and marketing year.")
+    index = group["years"].index(marketing_year)
+    dataset = _msp_dataset()
     return MspRecord(
-        crop=_CROPS[key]["name"], season=season_key.title(),
-        marketing_year=marketing_year, price_per_quintal=amount, source_url=source_url,
+        crop=group["crop"], variety=group["variety"], season=group["season"],
+        marketing_year=marketing_year, price_per_quintal=group["msp"][index],
+        source=dataset["source"], source_url=dataset["source_url"],
+        reference_date=dataset["reference_date"],
     )
 
 
@@ -165,10 +186,6 @@ def _number(record: dict, *names: str) -> float | None:
 
 def _commodity_matches(crop: str, commodity: str) -> bool:
     normalized = re.sub(r"[^a-z]", "", commodity.lower())
-    if crop == "paddy" and "gradea" in normalized:
-        return False
-    if crop == "cotton" and "longstaple" in normalized:
-        return False
     return any(re.sub(r"[^a-z]", "", term) in normalized for term in _CROPS[crop]["terms"])
 
 
@@ -184,14 +201,15 @@ def _arrival_date(value: str) -> date | None:
 async def fetch_prices(
     client: httpx.AsyncClient, api_key: str | None, crop: str,
     state: str | None = None, district: str | None = None, market: str | None = None,
-    limit: int = 500,
+    limit: int = 500, variety: str | None = None,
 ) -> PriceReport:
     if crop not in _CROPS:
         raise KeyError("Unsupported crop.")
     if not api_key:
         raise MarketNotConfigured
 
-    cache_key = (crop, state or "", district or "", market or "", limit)
+    cache_key = (crop, state or "", district or "", market or "", limit,
+                 variety or _DEFAULT_VARIETY.get(crop, ""))
     now = time.monotonic()
     async with _cache_lock:
         cached = _cache.get(cache_key)
@@ -223,12 +241,21 @@ async def fetch_prices(
 
     today = datetime.now(INDIA).date()
     records = []
+    selected_variety = variety or _DEFAULT_VARIETY.get(crop)
     for raw in raw_records:
         if not isinstance(raw, dict):
             continue
         commodity = _value(raw, "Commodity")
         if not _commodity_matches(crop, commodity):
             continue
+        if selected_variety and _normalized_variety(selected_variety) not in {
+            "standardnotifiedgrade", "standardfaq",
+        }:
+            row_identity = _normalized_variety(" ".join((
+                commodity, _value(raw, "Variety"), _value(raw, "Grade"),
+            )))
+            if _normalized_variety(selected_variety) not in row_identity:
+                continue
         arrival_text = _value(raw, "Arrival_Date", "Arrival Date", "arrival_date")
         arrived = _arrival_date(arrival_text)
         modal = _number(raw, "Modal_Price", "Modal Price", "modal_price")

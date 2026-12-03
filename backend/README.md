@@ -135,10 +135,10 @@ The market endpoints are:
 
 - GET /api/v1/market/crops
 - GET /api/v1/market/prices?crop=paddy&state=Karnataka&district=Mysuru&market=Mysuru
-- GET /api/v1/market/msp?crop=paddy&season=kharif&marketing_year=2026-27
-- GET /api/v1/market/comparison?crop=paddy&season=kharif&marketing_year=2026-27&state=Karnataka
+- GET /api/v1/market/msp?crop=paddy&season=kharif&marketing_year=2026-27&variety=Common
+- GET /api/v1/market/comparison?crop=paddy&season=kharif&marketing_year=2026-27&variety=Common&state=Karnataka
 
-Mandi prices come from AGMARKNET's variety-wise daily market-price dataset on data.gov.in. MSP entries are transcribed from the linked Ministry of Agriculture PIB announcements and include their season and marketing year. Mandi responses are cached in process for 15 minutes. The displayed arrival date is the market's report date; it can be older than the retrieval time. MSP is an announced support price, not a guaranteed sale price.
+Mandi prices come from AGMARKNET's variety-wise daily market-price dataset on data.gov.in. Historical MSP values are stored in app/data/msp_historical.json, transcribed from the Department of Agriculture & Farmers Welfare MSP statement dated 30 September 2026. The dataset contains 130 crop-variety-season-year records; the API accepts an optional variety and includes Kharif, Rabi, and commercial seasons. The frontend bundles the same reference data so the MSP selector and history still work when a hosted backend is not configured. That local dataset does not contain mandi prices: live mandi comparisons require both VITE_API_BASE_URL on the Pages deployment and DATA_GOV_IN_API_KEY on the backend. Mandi responses are cached in process for 15 minutes. The displayed arrival date is the market's report date; it can be older than the retrieval time. MSP is an announced support price, not a guaranteed sale price.
 
 ## Tests
 

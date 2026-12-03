@@ -1,4 +1,5 @@
 import asyncio
+import json
 
 import httpx
 import pytest
@@ -15,8 +16,28 @@ def test_crop_catalog_and_msp_keep_season_and_year_explicit():
     assert crops["wheat"].marketing_year == "2027-28"
     assert market.get_msp("wheat", "rabi", "2027-28").price_per_quintal == 2610
     assert market.get_msp("paddy", "kharif", "2026-27").price_per_quintal == 2441
+    assert market.get_msp("paddy", "kharif", "2025-26", "Grade A").price_per_quintal == 2389
+    assert market.get_msp("copra", "commercial", "2026-27", "Ball copra").price_per_quintal == 12500
+    assert market.get_msp("paddy", "kharif", "2026-27").reference_date == "2026-09-30"
     with pytest.raises(KeyError):
         market.get_msp("wheat", "kharif", "2026-27")
+
+
+def test_historical_dataset_covers_official_crop_groups_and_derived_units():
+    data = market._msp_dataset()
+    frontend_copy = market.MSP_DATA_PATH.parents[3] / "frontend" / "src" / "data" / "msp_historical.json"
+    assert json.loads(frontend_copy.read_text(encoding="utf-8")) == data
+    rows = [
+        (group, year, price)
+        for group in data["groups"]
+        for year, price in zip(group["years"], group["msp"], strict=True)
+    ]
+    assert len(data["groups"]) == 26
+    assert len(rows) == 130
+    assert len({group["crop_id"] for group in data["groups"]}) == 22
+    price = 2441
+    assert round(price / 100, 2) == 24.41
+    assert round(price / 2, 2) == 1220.50
 
 
 @pytest.mark.parametrize(("price", "status", "difference"), [
@@ -60,6 +81,24 @@ def test_official_api_mapping_and_stale_flag():
     assert report.source_url == market.MARKET_SOURCE_URL
 
 
+def test_price_matching_respects_requested_crop_variety():
+    market._cache.clear()
+    rows = [
+        {"State": "Karnataka", "District": "Mysuru", "Market": "Mysuru",
+         "Commodity": "Paddy(Dhan)(Common)", "Variety": "Common", "Arrival_Date": "01/01/2026",
+         "Modal_Price": "2000"},
+        {"State": "Karnataka", "District": "Mysuru", "Market": "Mysuru",
+         "Commodity": "Paddy(Dhan)(Grade A)", "Variety": "Grade A", "Arrival_Date": "02/01/2026",
+         "Modal_Price": "2100"},
+    ]
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(lambda request: httpx.Response(200, json={"records": rows}))) as client:
+            return await market.fetch_prices(client, "test-key", "paddy", variety="Grade A")
+    report = asyncio.run(run())
+    assert len(report.records) == 1
+    assert report.records[0].variety == "Grade A"
+
+
 def test_market_provider_errors_do_not_create_a_price():
     market._cache.clear()
 
@@ -82,6 +121,9 @@ def test_market_routes_are_registered_and_missing_key_is_unavailable():
     assert client.get("/api/v1/market/msp", params={
         "crop": "paddy", "season": "kharif", "marketing_year": "2026-27",
     }).json()["price_per_quintal"] == 2441
+    assert client.get("/api/v1/market/msp", params={
+        "crop": "paddy", "season": "kharif", "marketing_year": "2025-26", "variety": "Grade A",
+    }).json()["price_per_quintal"] == 2389
     response = client.get("/api/v1/market/prices", params={"crop": "paddy"})
     assert response.status_code == 503
     assert "DATA_GOV_IN_API_KEY" in response.json()["detail"]
