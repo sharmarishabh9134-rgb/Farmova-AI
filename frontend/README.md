@@ -45,9 +45,9 @@ The Affordable Treatment Advisor also bundles its reviewed treatment reference d
 | Farms and scan history | Saved in this browser's local storage |
 | 3D field | Public illustrative photogrammetry demo |
 | Weather | Public Open-Meteo forecast and city search |
-| Farming assistant | `/voice-assistant/chat`, `/voice-assistant/speech-to-text`, `/voice-assistant/text-to-speech` |
+| Farming assistant | `/chatbot/messages` for AI text chat and saved conversation history |
 | Treatment center | `/diseases`, `/treatments?disease_id=…` |
 
-The 3D page shows a clearly labeled illustrative demo. The scanner displays server responses and explains model unavailability or abstention; a classifier artifact is needed for real predictions. Farm notes and successful scan records are kept in browser storage and are not synced between devices. The voice assistant uses server-side AI for transcription and answers, with browser speech synthesis as a playback fallback. Set `AI_API_KEY` in the backend environment to enable provider calls. Allow browser microphone access for voice input; text chat remains available without a microphone.
+The 3D page shows a clearly labeled illustrative demo. The scanner displays server responses and explains model unavailability or abstention; a classifier artifact is needed for real predictions. Farm notes and successful scan records are kept in browser storage and are not synced between devices. The Farming Assistant is text based and uses the server-side AI provider. Set `AI_API_KEY` in the backend environment to enable replies.
 
 To use the workspace, open any tool directly. Upload a JPEG or PNG to the scanner; the API returns a screening result without storing it. Create browser-local farm notes, review local scan history, and explore the illustrative 3D field. Check the browser console at desktop and mobile widths.
