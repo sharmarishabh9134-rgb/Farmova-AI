@@ -65,7 +65,8 @@ Authentication requests are limited per client IP and application process. The l
 | `/detection/history`, `/detection/history/{scan_id}` | GET on collection. GET, DELETE on item. | Private. Returns the current farmer's scans, including the image reference where available. DELETE returns 204. |
 | `/history`, `/history/{id}` | GET on collection. GET, DELETE on item. | Private. Lists, retrieves and deletes the user's scans. |
 | `/diseases`, `/diseases/{id}` | GET | Public. Reads the curated disease catalog. |
-| `/treatments`, `/treatments/{id}` | GET | Public. Reads curated treatment entries. List supports disease_id filtering. |
+| `/treatments` | GET | Public. Reads legacy curated treatment entries; list supports disease_id filtering. |
+| `/treatments/sources`, `/treatments/by-code/{code}`, `/treatments/{disease_id}`, `/treatments/{disease_id}/compare` | GET | Public. Serves reviewed source-backed treatment guidance, price availability and comparisons from `app/data/treatment_advisor.json`. Disease-ID routes resolve through the disease catalog. `/treatments/entry/{id}` retains access to a legacy treatment row. |
 | `/weather` | GET | Public. Accepts latitude, longitude and optional days (1 to 7). Fetches live current weather and hourly forecasts in UTC. Returns 502 on upstream failure. |
 | `/chatbot/messages`, `/chatbot/messages/{id}` | GET, POST on collection. DELETE on item. | Private. Accepts question. Currently matches a lowercase disease code to curated data. Unmatched questions are stored with a null answer. |
 | `/voice-assistant/chat` | POST | Private. Uses the configured AI provider, recent conversation, selected farm/crop, latest owned scan, and recent saved weather observation when available. Persists the AI response after a successful provider reply. |
@@ -73,7 +74,7 @@ Authentication requests are limited per client IP and application process. The l
 | `/voice-assistant/text-to-speech` | POST | Private. Generates MP3 speech through the configured AI provider. The frontend falls back to device speech synthesis if provider speech is unavailable. |
 | `/voice-assistant/history` | GET, DELETE | Private. Lists the current farmer's saved assistant conversation or clears it. |
 
-The migration starts with an empty catalog. Import vetted disease and treatment data through a database maintenance workflow before using catalog or chatbot lookup. The weather endpoint provides a live response. The weather-record table supports a future observation ingestion workflow.
+The migration starts with an empty catalog. Import vetted disease and treatment data through a database maintenance workflow before using catalog or chatbot lookup. The treatment advisor has a separate reviewed reference catalog; current verified coverage includes tomato early blight only. Uncovered disease codes return no recommendation. Treatment prices currently display unavailable because no dependable current retail price source was verified. The weather endpoint provides a live response. The weather-record table supports a future observation ingestion workflow.
 
 Farm areas use `hectare`, `acre`, or `square_meter`. Set or clear the value and unit together. Crop statuses are `planned`, `planted`, `growing`, `harvested`, and `failed`. The second migration adds nullable fields to existing profile, farm and crop tables. Existing clients can continue writing the original farm and crop payloads. Omitted new fields are retained on update.
 

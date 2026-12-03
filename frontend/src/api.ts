@@ -65,6 +65,9 @@ export type Zone = { id: number; farm_id: number; name: string; area_hectares: n
 export type Alert = { id: number; zone_id: number; severity: string; message: string; acknowledged: boolean }
 export type Disease = { id: number; code: string; name: string; description: string }
 export type Treatment = { id: number; disease_id: number; title: string; instructions: string }
+export type TreatmentOption = { id: string; category: 'low_cost' | 'organic_biological' | 'standard'; name: string; benefits: string; guidance: string; approximate_cost_inr: number | null; cost_unit: string; cost_basis: string; cost_source: string | null; cost_as_of: string | null; safety: string; source_ids: string[] }
+export type TreatmentSource = { id: string; name: string; url: string; published: string; accessed: string }
+export type TreatmentAdvisor = { code: string; crop: string; disease: string; diagnosis_note: string; options: TreatmentOption[]; sources: TreatmentSource[]; safety_note: string; price_comparison: string }
 export type ChatMessage = { id: number; question: string; answer: string | null; language?: string | null; created_at: string }
 export type Weather = {
   current: { time: string; temperature_2m: number; relative_humidity_2m: number; rain: number; wind_speed_10m: number }

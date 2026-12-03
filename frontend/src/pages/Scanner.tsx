@@ -8,6 +8,7 @@ import { useAuth } from '../auth'
 import { guestModelCard, preloadGuestModel, scanGuestPhoto } from '../guestScanner'
 import { saveGuestScan } from './GuestTools'
 import { Empty, Loading, Notice, PageTitle } from '../components/ui'
+import TreatmentAdvisorCards from '../components/TreatmentAdvisorCards'
 import { useLanguage } from '../i18n'
 
 export default function Scanner() {
@@ -83,7 +84,8 @@ export default function Scanner() {
           <span className={`tag ${result.uncertain ? 'tag-warning' : ''}`}>{result.uncertain ? t('Uncertain') : isHealthy(result) ? t('Healthy screening result') : t('Disease detected')}</span>
           <h2>{result.uncertain ? t('No reliable classification') : diseaseName(result.predicted_disease)}</h2>
           <dl><div><dt>{t('Crop')}</dt><dd>{result.crop_name || t('Unspecified')}</dd></div><div><dt>{t('Model confidence')}</dt><dd>{result.confidence_percentage == null ? t('Unavailable') : `${result.confidence_percentage}%`}</dd></div></dl>
-          <p>{result.explanation}</p>{result.predicted_disease && !isHealthy(result) && <Link className="button button-outline" to={`/app/treatments?code=${encodeURIComponent(result.predicted_disease)}`}>{t('Look up treatment')} <ArrowUpRight size={17} /></Link>}
+          <p>{result.explanation}</p>{result.predicted_disease && !isHealthy(result) && <><TreatmentAdvisorCards code={result.predicted_disease} confidence={result.confidence_percentage} uncertain={result.uncertain} compact /><Link className="button button-outline" to={`/app/treatments?code=${encodeURIComponent(result.predicted_disease)}&confidence=${result.confidence_percentage ?? ''}&uncertain=${result.uncertain}`}>{t('Compare treatment choices')} <ArrowUpRight size={17} /></Link></>}
+          {result.uncertain && <div className="advisor-notice"><strong>{t('Diagnosis is uncertain')}</strong><p>{t('Retake a clear image or ask an agricultural expert to verify the disease before choosing a treatment.')}</p></div>}
           {result.scan_id !== null && <Link className="text-link" to={`/app/history/${result.scan_id}`}>{t('View saved scan')} <ArrowUpRight size={15} /></Link>}
         </div> : <Empty title="Waiting for a leaf photo" description="Your result and any uncertainty warning will appear here." />}
       </section>

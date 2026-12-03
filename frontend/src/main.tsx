@@ -7,7 +7,7 @@ import Shell from './components/Shell'
 import { Empty, Loading } from './components/ui'
 import Landing from './pages/Landing'
 import AuthPage from './pages/AuthPage'
-import { GuestAssistant, GuestFarms, GuestHistory, GuestTreatment } from './pages/GuestTools'
+import { GuestAssistant, GuestFarms, GuestHistory } from './pages/GuestTools'
 import { LanguageProvider } from './i18n'
 import './styles.css'
 
@@ -40,7 +40,7 @@ function App() {
     <Route path="/forgot-password" element={<AuthPage key="forgot" mode="forgot" />} />
     <Route path="/app" element={<Shell />}>
       <Route index element={<Overview />} /><Route path="scanner" element={<Scanner />} /><Route path="farms" element={<AccountOnly guest={<GuestFarms />}><Farms /></AccountOnly>} />
-      <Route path="field" element={<Field />} /><Route path="weather" element={<Weather />} /><Route path="treatments" element={<AccountOnly guest={<GuestTreatment />}><Treatments /></AccountOnly>} />
+      <Route path="field" element={<Field />} /><Route path="weather" element={<Weather />} /><Route path="treatments" element={<Treatments />} />
       <Route path="assistant" element={<AccountOnly guest={<GuestAssistant />}><Assistant /></AccountOnly>} /><Route path="history" element={<AccountOnly guest={<GuestHistory />}><History /></AccountOnly>} /><Route path="history/:scanId" element={<AccountOnly guest={<GuestHistory />}><History /></AccountOnly>} />
       <Route path="resources" element={<Resources />} />
       <Route path="market" element={<Market />} />

@@ -214,6 +214,42 @@ th { color: var(--muted); }
 .choice-list button:hover, .choice-list button[aria-pressed=true] { background: #eaf3e8; }
 .treatment-entry { border-top: 1px solid var(--line); padding: 10px 0; }
 .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+.advisor-section { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 18px; }
+.advisor-heading, .advisor-card-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.advisor-heading { color: var(--forest); }
+.advisor-heading h3 { margin: 3px 0 0; }
+.eyebrow { color: var(--leaf); font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.advisor-category { margin-top: 18px; }
+.advisor-category > h4 { margin: 0 0 8px; color: var(--forest); }
+.advisor-cards { display: grid; gap: 12px; }
+.advisor-card { min-width: 0; border: 1px solid var(--line); border-radius: 13px; padding: 15px; background: #fff; }
+.advisor-card h5 { margin: 0; font-size: 1rem; }
+.advisor-cost { flex: 0 0 auto; border-radius: 999px; background: #edf5e9; color: var(--forest); padding: 6px 9px; font-size: .78rem; font-weight: 700; }
+.advisor-card p { color: var(--muted); }
+.advisor-card dl { display: grid; gap: 10px; margin: 14px 0; }
+.advisor-card dl div { min-width: 0; }
+.advisor-card dt { color: var(--forest); font-size: .8rem; font-weight: 700; }
+.advisor-card dd { margin: 3px 0 0; overflow-wrap: anywhere; font-size: .9rem; }
+.advisor-sources { display: grid; gap: 5px; border-top: 1px solid var(--line); padding-top: 10px; }
+.advisor-sources a { color: var(--leaf); overflow-wrap: anywhere; }
+.advisor-sources small { color: var(--muted); }
+.advisor-safety-note, .advisor-notice { border-radius: 10px; background: #fff7e7; padding: 12px; color: #684b16; }
+.advisor-notice { margin-top: 14px; }
+.advisor-notice p { margin: 5px 0 0; }
+.advisor-comparison { margin-top: 20px; }
+.comparison-table-wrap { overflow-x: auto; }
+.comparison-table-wrap table { border-collapse: collapse; min-width: 520px; width: 100%; }
+.comparison-table-wrap th, .comparison-table-wrap td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; vertical-align: top; }
+.comparison-table-wrap th { color: var(--forest); }
+.advisor-compact { margin-top: 18px; }
+.advisor-compact .advisor-card { padding: 12px; }
+.advisor-compact .advisor-category { margin-top: 14px; }
+.advisor-main-panel { min-width: 0; }
+@media (max-width: 640px) {
+  .advisor-card-title { flex-direction: column; gap: 8px; }
+  .advisor-cost { white-space: normal; }
+  .advisor-heading { align-items: center; }
+}
 .chat h2 { display: flex; align-items: center; gap: 7px; }
 .chat-log { display: grid; gap: 10px; align-content: start; min-height: 235px; max-height: 410px; overflow: auto; padding: 12px 0; }
 .chat-pair { display: grid; gap: 8px; }
