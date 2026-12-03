@@ -57,14 +57,13 @@ async function withDeadline<T>(operation: Promise<T>, message: string): Promise<
 function normaliseCrop(value: string) { return value.trim().toLowerCase().replaceAll('_', ' ').split(' (')[0] }
 
 export async function scanGuestPhoto(file: File, crop: string): Promise<Scan> {
-  if (!crop.trim()) throw new Error('Enter the crop name before scanning.')
   const image = await createImageBitmap(file)
   try {
     if (image.width < 16 || image.height < 16 || image.width * image.height > 12_000_000) throw new Error('Use a photo with sides of at least 16 pixels and no more than 12 megapixels.')
     const { ort, session, labels, processor } = await withDeadline(getModel(), 'The model is taking too long to load. Check your connection and try again.')
     const guess = normaliseCrop(crop)
     const expected = guess === 'maize' ? 'corn' : guess === 'bell pepper' ? 'pepper, bell' : guess
-    if (!Object.values(labels).some(label => normaliseCrop(label.split('___')[0]) === expected)) {
+    if (expected && !Object.values(labels).some(label => normaliseCrop(label.split('___')[0]) === expected)) {
       throw new Error('The browser model does not support that crop. Check the crop name and try again.')
     }
     const canvas = document.createElement('canvas')
@@ -109,12 +108,16 @@ export async function scanGuestPhoto(file: File, crop: string): Promise<Scan> {
       .sort((a, b) => b.probability - a.probability)
     const top = ranked[0]
     if (!top.label?.includes('___')) throw new Error('The model returned an unknown class.')
-    if (normaliseCrop(top.label.split('___')[0]) !== expected) return uncertainty('The image did not reliably match the crop you entered. Check the crop and retake the photo.')
+    const [suggestedCrop] = top.label.split('___')
+    if (expected && normaliseCrop(suggestedCrop) !== expected) {
+      return uncertainty(`You entered ${crop.trim()}, but the model’s leading crop was ${suggestedCrop.replaceAll('_', ' ')}. Verify the plant species before retrying. No disease was assigned.`)
+    }
     const confidence = Math.round(top.probability * 1000) / 10
-    if (top.probability < .85 || top.probability - ranked[1].probability < .25) {
+    const minimumScore = expected ? .85 : .95
+    if (top.probability < minimumScore || top.probability - ranked[1].probability < .25) {
       return uncertainty('The model did not distinguish a condition reliably. Retake the photo or seek expert verification.', confidence)
     }
     return { ...uncertainty('Third-party browser screening suggestion. Verify symptoms before treatment.', confidence),
-      success: true, uncertain: false, predicted_disease: top.label }
+      success: true, uncertain: false, predicted_disease: top.label, crop_name: crop.trim() || suggestedCrop.replaceAll('_', ' ') }
   } finally { image.close() }
 }
