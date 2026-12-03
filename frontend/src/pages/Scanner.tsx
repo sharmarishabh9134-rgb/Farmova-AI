@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { api, diseaseName, errorText, isHealthy, useResource } from '../api'
 import type { Farm, Scan } from '../api'
 import { useAuth } from '../auth'
-import { guestModelCard, scanGuestPhoto } from '../guestScanner'
+import { guestModelCard, preloadGuestModel, scanGuestPhoto } from '../guestScanner'
 import { saveGuestScan } from './GuestTools'
 import { Empty, Loading, Notice, PageTitle } from '../components/ui'
 
@@ -35,6 +35,7 @@ export default function Scanner() {
       return
     }
     setFile(next)
+    if (next && !token) preloadGuestModel()
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -72,7 +73,7 @@ export default function Scanner() {
         {token && <label>Farm <select name="farm_id"><option value="">No farm selected</option>{farms.data?.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label>}</fieldset>
         {farms.error && <Notice retry={farms.refresh}>Farm options unavailable.</Notice>}
         {error && <Notice>{error}</Notice>}
-        {!token && <p className="muted">Guest scans run in your browser. The first scan downloads the <a className="text-link" href={guestModelCard}>DINOv2 PlantVillage model</a> by Rodayna Emad Mohamed (CC BY-SA 4.0).</p>}
+        {!token && <p className="muted">Guest scans run in your browser. The scanner prepares the <a className="text-link" href={guestModelCard}>DINOv2 PlantVillage model</a> by Rodayna Emad Mohamed (CC BY-SA 4.0).</p>}
         <button type="submit" className="button button-dark" disabled={!file || busy}><ScanLine size={19} />{busy ? 'Screening image…' : 'Scan Plant'}</button>
       </form>
       <section className="panel" aria-live="polite"><header className="panel-head"><h2>Screening result</h2><ScanLine size={21} /></header>
