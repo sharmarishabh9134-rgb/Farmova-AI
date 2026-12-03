@@ -1,4 +1,4 @@
-import { Box, CloudSun, History, LayoutDashboard, LogOut, Map, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, ScanLine, Settings, ShieldPlus, UserRound } from 'lucide-react'
+import { BookOpen, Box, CloudSun, History, LayoutDashboard, LogOut, Map, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, ScanLine, Settings, ShieldPlus, TrendingUp, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useResource } from '../api'
@@ -11,7 +11,9 @@ import { api } from '../api'
 const links = [
   ['Overview', '', LayoutDashboard], ['AI Plant Scanner', 'scanner', ScanLine],
   ['My Farms', 'farms', Map], ['3D Field View', 'field', Box], ['Weather Intelligence', 'weather', CloudSun],
-  ['Disease Treatment', 'treatments', ShieldPlus], ['AI Farming Assistant', 'assistant', MessageCircle],
+  ['Disease Treatment', 'treatments', ShieldPlus], ['AI Voice Assistant', 'assistant', MessageCircle],
+  ['Agriculture Resources', 'resources', BookOpen],
+  ['Market Intelligence', 'market', TrendingUp],
   ['Scan History', 'history', History], ['Profile', 'profile', UserRound], ['Settings', 'settings', Settings],
 ] as const
 

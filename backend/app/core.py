@@ -34,6 +34,11 @@ class Settings:
     labels_path: str = ""
     access_minutes: int = 30
     detection_confidence_floor: float = 0.8
+    ai_api_key: str | None = field(default=None, repr=False)
+    ai_model: str = "gpt-6.2-astra"
+    ai_transcription_model: str = "gpt-transcribe"
+    ai_speech_model: str = "gpt-4o-mini-tts"
+    data_gov_in_api_key: str | None = field(default=None, repr=False)
 
     def __post_init__(self):
         try:
@@ -58,4 +63,9 @@ class Settings:
             os.getenv("MODEL_LABELS_PATH", ""),
             int(os.getenv("JWT_ACCESS_MINUTES", "30")),
             float(os.getenv("DETECTION_CONFIDENCE_FLOOR", "0.8")),
+            os.getenv("AI_API_KEY") or None,
+            os.getenv("AI_MODEL", "gpt-6.2-astra"),
+            os.getenv("AI_TRANSCRIPTION_MODEL", "gpt-transcribe"),
+            os.getenv("AI_SPEECH_MODEL", "gpt-4o-mini-tts"),
+            os.getenv("DATA_GOV_IN_API_KEY") or None,
         )

@@ -10,7 +10,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 
-from .api import alerts, auth, catalog, chatbot, crops, detection, farms, field, history, weather
+from .api import alerts, auth, catalog, chatbot, crops, detection, farms, field, history, market, voice_assistant, weather
 from .api.upload_limits import DetectionBodyLimit
 from .core import Settings, parse_database_url
 from .database import Db
@@ -31,6 +31,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=3.0)) as client:
                 app.state.weather_client = client
+                app.state.market_client = client
                 yield
         finally:
             engine.dispose()
@@ -72,7 +73,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (
         auth.auth, auth.farmers, farms.router, crops.router, detection.router,
         catalog.diseases, catalog.treatments, weather.router, history.router,
-        chatbot.router, field.router, alerts.router,
+        chatbot.router, voice_assistant.router, field.router, alerts.router, market.router,
     ):
         api.include_router(router)
     app.include_router(api)

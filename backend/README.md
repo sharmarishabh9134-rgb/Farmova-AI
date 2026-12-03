@@ -26,6 +26,8 @@ Copy-Item .env.example .env
 
 Set `JWT_SECRET` in `.env` to the generated value. Update `DATABASE_URL` with your PostgreSQL credentials and database name. Use the `postgresql+psycopg` driver, and percent-encode any reserved characters in the password. Shell environment variables take precedence over `.env`. Alembic uses the same database URL validation and can run without a JWT secret. Configure `CORS_ORIGINS` as a comma-separated list of trusted origins.
 
+For real AI farming conversations and automatic speech transcription, set `AI_API_KEY` in `backend/.env` to a server-side OpenAI API key. Keep it out of frontend variables and source control. `AI_MODEL`, `AI_TRANSCRIPTION_MODEL`, and `AI_SPEECH_MODEL` can override the defaults. Without the key, the assistant reports that AI is not configured and does not create a fabricated answer. Browser speech output remains available for saved answers where the device provides a voice.
+
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m alembic current
@@ -66,6 +68,10 @@ Authentication requests are limited per client IP and application process. The l
 | `/treatments`, `/treatments/{id}` | GET | Public. Reads curated treatment entries. List supports disease_id filtering. |
 | `/weather` | GET | Public. Accepts latitude, longitude and optional days (1 to 7). Fetches live current weather and hourly forecasts in UTC. Returns 502 on upstream failure. |
 | `/chatbot/messages`, `/chatbot/messages/{id}` | GET, POST on collection. DELETE on item. | Private. Accepts question. Currently matches a lowercase disease code to curated data. Unmatched questions are stored with a null answer. |
+| `/voice-assistant/chat` | POST | Private. Uses the configured AI provider, recent conversation, selected farm/crop, latest owned scan, and recent saved weather observation when available. Persists the AI response after a successful provider reply. |
+| `/voice-assistant/speech-to-text` | POST | Private. Accepts a WebM, MP4, MP3, WAV, OGG, or FLAC recording up to 10 MiB; detects the spoken language using the configured transcription model. |
+| `/voice-assistant/text-to-speech` | POST | Private. Generates MP3 speech through the configured AI provider. The frontend falls back to device speech synthesis if provider speech is unavailable. |
+| `/voice-assistant/history` | GET, DELETE | Private. Lists the current farmer's saved assistant conversation or clears it. |
 
 The migration starts with an empty catalog. Import vetted disease and treatment data through a database maintenance workflow before using catalog or chatbot lookup. The weather endpoint provides a live response. The weather-record table supports a future observation ingestion workflow.
 
@@ -119,6 +125,19 @@ Illustrative HTTP 200 response when crop context is omitted:
 ```
 
 An accepted result returns HTTP 201 with its scan ID, predicted class code, model score as a percentage, crop, and timestamp. A model score does not establish diagnostic certainty. Accepted scans save the original validated image privately in PostgreSQL. References such as `scan-image:42` identify stored images internally. History responses do not serve the image bytes. Deleting a scan also removes its image. Uncertain results are not stored. The legacy `POST /api/v1/detection` still returns 422 for an uncertain result.
+
+## Market Intelligence
+
+Set DATA_GOV_IN_API_KEY in the backend .env to enable mandi prices. Keep this key on the server; do not add it to frontend environment variables. Obtain a key from an Open Government Data Platform India API account. If it is missing or rejected, the prices and comparison endpoints return an unavailable response and do not supply sample prices.
+
+The market endpoints are:
+
+- GET /api/v1/market/crops
+- GET /api/v1/market/prices?crop=paddy&state=Karnataka&district=Mysuru&market=Mysuru
+- GET /api/v1/market/msp?crop=paddy&season=kharif&marketing_year=2026-27
+- GET /api/v1/market/comparison?crop=paddy&season=kharif&marketing_year=2026-27&state=Karnataka
+
+Mandi prices come from AGMARKNET's variety-wise daily market-price dataset on data.gov.in. MSP entries are transcribed from the linked Ministry of Agriculture PIB announcements and include their season and marketing year. Mandi responses are cached in process for 15 minutes. The displayed arrival date is the market's report date; it can be older than the retrieval time. MSP is an announced support price, not a guaranteed sale price.
 
 ## Tests
 

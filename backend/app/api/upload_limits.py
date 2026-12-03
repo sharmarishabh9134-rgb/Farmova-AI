@@ -4,7 +4,13 @@ from starlette.responses import JSONResponse
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_REQUEST_BYTES = MAX_IMAGE_BYTES + 65_536
-UPLOAD_PATHS = {"/api/v1/detection", "/api/v1/detection/predict"}
+MAX_VOICE_AUDIO_BYTES = 10 * 1024 * 1024
+UPLOAD_PATH_LIMITS = {
+    "/api/v1/detection": MAX_REQUEST_BYTES,
+    "/api/v1/detection/predict": MAX_REQUEST_BYTES,
+    "/api/v1/voice-assistant/speech-to-text": MAX_VOICE_AUDIO_BYTES + 65_536,
+}
+UPLOAD_PATHS = set(UPLOAD_PATH_LIMITS)
 
 
 class DetectionBodyLimit:
@@ -14,13 +20,14 @@ class DetectionBodyLimit:
     async def __call__(self, scope, receive, send):
         if (
             scope["type"] != "http" or scope["method"] != "POST"
-            or scope["path"].rstrip("/") not in UPLOAD_PATHS
+            or scope["path"].rstrip("/") not in UPLOAD_PATH_LIMITS
         ):
             await self.app(scope, receive, send)
             return
 
         declared = Headers(scope=scope).get("content-length", "")
-        if declared.isdecimal() and (len(declared) >= 20 or int(declared) > MAX_REQUEST_BYTES):
+        max_bytes = UPLOAD_PATH_LIMITS[scope["path"].rstrip("/")]
+        if declared.isdecimal() and (len(declared) >= 20 or int(declared) > max_bytes):
             response = JSONResponse({"detail": "Upload exceeds the request limit"}, status_code=413)
             await response(scope, receive, send)
             return
@@ -30,7 +37,7 @@ class DetectionBodyLimit:
             nonlocal received
             message = await receive()
             received += len(message.get("body", b""))
-            if received > MAX_REQUEST_BYTES:
+            if received > max_bytes:
                 raise HTTPException(413, "Upload exceeds the request limit")
             return message
 

@@ -217,3 +217,25 @@ class ChatInput(Input):
 class ChatOut(RecordOut):
     question: str
     answer: str | None
+
+
+class VoiceChatInput(Input):
+    question: Message
+    language_hint: Language | None = None
+    farm_id: Annotated[int, Field(gt=0, le=2147483647)] | None = None
+    crop_id: Annotated[int, Field(gt=0, le=2147483647)] | None = None
+    scan_id: Annotated[int, Field(gt=0, le=2147483647)] | None = None
+
+
+class VoiceChatOut(ChatOut):
+    language: str | None = None
+
+
+class VoiceTranscriptOut(BaseModel):
+    text: str
+    language: str | None = None
+
+
+class VoiceOutputInput(Input):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4096)]
+    language: Language | None = None

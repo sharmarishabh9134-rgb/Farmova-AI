@@ -32,8 +32,9 @@ export function errorText(error: unknown) {
   const detail: unknown = error.response.data?.detail
   if (typeof detail === 'string') return detail
   if (Array.isArray(detail)) return detail.map(item => String(item.msg ?? 'Invalid input')).join('. ')
-  if (detail && typeof detail === 'object' && 'code' in detail && detail.code === 'model_not_ready') {
-    return 'The leaf classifier is unavailable. A trained model must be configured before scanning.'
+  if (detail && typeof detail === 'object' && 'code' in detail) {
+    if (detail.code === 'model_not_ready') return 'The leaf classifier is unavailable. A trained model must be configured before scanning.'
+    if (detail.code === 'ai_not_configured' && 'message' in detail && typeof detail.message === 'string') return detail.message
   }
   return 'The service could not complete this request. Please try again.'
 }
@@ -64,12 +65,30 @@ export type Zone = { id: number; farm_id: number; name: string; area_hectares: n
 export type Alert = { id: number; zone_id: number; severity: string; message: string; acknowledged: boolean }
 export type Disease = { id: number; code: string; name: string; description: string }
 export type Treatment = { id: number; disease_id: number; title: string; instructions: string }
-export type ChatMessage = { id: number; question: string; answer: string | null; created_at: string }
+export type ChatMessage = { id: number; question: string; answer: string | null; language?: string | null; created_at: string }
 export type Weather = {
   current: { time: string; temperature_2m: number; relative_humidity_2m: number; rain: number; wind_speed_10m: number }
   current_units: Record<string, string>
   hourly: { time: string[]; temperature_2m: (number | null)[]; relative_humidity_2m: (number | null)[]; rain: (number | null)[]; wind_speed_10m: (number | null)[] }
   hourly_units: Record<string, string>
+}
+export type MarketCrop = { id: string; name: string; season: string; marketing_year: string }
+export type MarketRecord = {
+  state: string; district: string; market: string; commodity: string; variety: string | null; grade: string | null
+  arrival_date: string; min_price: number | null; max_price: number | null; modal_price: number; stale: boolean
+}
+export type MarketPrices = {
+  crop: string; records: MarketRecord[]; states: string[]; districts: string[]; markets: string[]
+  source: string; source_url: string; retrieved_at: string; stale: boolean
+}
+export type MarketComparison = {
+  comparison: {
+    mandi: MarketRecord
+    msp: { crop: string; season: string; marketing_year: string; price_per_quintal: number; source: string; source_url: string }
+    difference_per_quintal: number; status: 'below' | 'at' | 'above'; message: string; disclaimer: string
+  }
+  price_report: MarketPrices
+  price_source: string; price_source_url: string; prices_retrieved_at: string; price_data_stale: boolean
 }
 export const diseaseName = (name: string | null) => name ? name.split('___').at(-1)?.replaceAll('_', ' ').trim() || name : 'Unavailable'
 export const isHealthy = (scan: Scan) => scan.predicted_disease?.split('___').at(-1)?.toLowerCase() === 'healthy'

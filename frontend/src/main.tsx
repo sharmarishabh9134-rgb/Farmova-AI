@@ -18,6 +18,8 @@ const Field = lazy(() => import('./pages/Field'))
 const Weather = lazy(() => import('./pages/WeatherPage'))
 const Treatments = lazy(() => import('./pages/Treatments'))
 const Assistant = lazy(() => import('./pages/Assistant'))
+const Resources = lazy(() => import('./pages/Resources'))
+const Market = lazy(() => import('./pages/Market'))
 const History = lazy(() => import('./pages/History'))
 const Account = lazy(() => import('./pages/Account'))
 
@@ -40,6 +42,8 @@ function App() {
       <Route index element={<Overview />} /><Route path="scanner" element={<Scanner />} /><Route path="farms" element={<AccountOnly guest={<GuestFarms />}><Farms /></AccountOnly>} />
       <Route path="field" element={<Field />} /><Route path="weather" element={<Weather />} /><Route path="treatments" element={<AccountOnly guest={<GuestTreatment />}><Treatments /></AccountOnly>} />
       <Route path="assistant" element={<AccountOnly guest={<GuestAssistant />}><Assistant /></AccountOnly>} /><Route path="history" element={<AccountOnly guest={<GuestHistory />}><History /></AccountOnly>} /><Route path="history/:scanId" element={<AccountOnly guest={<GuestHistory />}><History /></AccountOnly>} />
+      <Route path="resources" element={<Resources />} />
+      <Route path="market" element={<Market />} />
       <Route path="profile" element={<AccountOnly><Account key="profile" /></AccountOnly>} /><Route path="settings" element={<AccountOnly><Account key="settings" settings /></AccountOnly>} />
       <Route path="*" element={<Empty title="Workspace page not found" action={<Link to="/app">Back to overview</Link>} />} />
     </Route>
