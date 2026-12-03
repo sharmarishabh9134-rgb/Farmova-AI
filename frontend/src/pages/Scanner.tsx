@@ -69,7 +69,7 @@ export default function Scanner() {
           {!preview && <button className="button button-outline" type="button" onClick={() => input.current?.click()}>Browse device</button>}
         </div>
         {file && <div className="file-actions"><span>{file.name}</span><button type="button" className="text-link" disabled={busy} onClick={() => input.current?.click()}>Replace</button><button type="button" className="icon-button" disabled={busy} onClick={() => select()} aria-label="Remove image"><Trash2 size={18} /></button></div>}
-        <fieldset disabled={busy}><label>Crop name<input name="crop_name" placeholder="e.g. Tomato" maxLength={100} /><small>Without a crop name, the classifier returns an uncertain result.</small></label>
+        <fieldset disabled={busy}><label>Crop name<input name="crop_name" placeholder="e.g. Tomato" maxLength={100} /><small>Enter the crop if you know it. Guests can leave it blank to let the model suggest one.</small></label>
         {token && <label>Farm <select name="farm_id"><option value="">No farm selected</option>{farms.data?.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label>}</fieldset>
         {farms.error && <Notice retry={farms.refresh}>Farm options unavailable.</Notice>}
         {error && <Notice>{error}</Notice>}
