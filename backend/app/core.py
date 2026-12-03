@@ -39,6 +39,7 @@ class Settings:
     ai_transcription_model: str = "gpt-transcribe"
     ai_speech_model: str = "gpt-4o-mini-tts"
     data_gov_in_api_key: str | None = field(default=None, repr=False)
+    ai_base_url: str = "https://api.openai.com/v1"
 
     def __post_init__(self):
         try:
@@ -68,4 +69,5 @@ class Settings:
             os.getenv("AI_TRANSCRIPTION_MODEL", "gpt-transcribe"),
             os.getenv("AI_SPEECH_MODEL", "gpt-4o-mini-tts"),
             os.getenv("DATA_GOV_IN_API_KEY") or None,
+            os.getenv("AI_BASE_URL", "https://api.openai.com/v1"),
         )

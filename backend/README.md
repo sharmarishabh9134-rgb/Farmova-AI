@@ -26,7 +26,7 @@ Copy-Item .env.example .env
 
 Set `JWT_SECRET` in `.env` to the generated value. Update `DATABASE_URL` with your PostgreSQL credentials and database name. Use the `postgresql+psycopg` driver, and percent-encode any reserved characters in the password. Shell environment variables take precedence over `.env`. Alembic uses the same database URL validation and can run without a JWT secret. Configure `CORS_ORIGINS` as a comma-separated list of trusted origins.
 
-For real AI farming conversations, transcription, and generated speech, set `AI_API_KEY` in `backend/.env` to a server-side OpenAI API key. Keep it out of frontend variables and source control. `AI_MODEL`, `AI_TRANSCRIPTION_MODEL`, and `AI_SPEECH_MODEL` can override the defaults. Without the key, provider endpoints return a clear configuration error rather than fabricating a response; browser speech synthesis is used as a fallback when playing an actual answer.
+For real AI farming conversations and transcription, set `AI_API_KEY` in `backend/.env` to a server-side provider key. Keep it out of frontend variables and source control. `AI_BASE_URL` defaults to OpenAI; for Groq, set it to `https://api.groq.com/openai/v1`, use a supported chat model such as `openai/gpt-oss-120b`, and set `AI_TRANSCRIPTION_MODEL=whisper-large-v3-turbo`. Groq's Orpheus speech models support English and Arabic; other languages use browser speech synthesis when available. `AI_MODEL`, `AI_TRANSCRIPTION_MODEL`, and `AI_SPEECH_MODEL` can override the defaults. Without the key, provider endpoints return a clear configuration error rather than fabricating a response.
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
