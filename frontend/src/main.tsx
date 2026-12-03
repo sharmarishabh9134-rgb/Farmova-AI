@@ -7,6 +7,7 @@ import Shell from './components/Shell'
 import { Empty, Loading } from './components/ui'
 import Landing from './pages/Landing'
 import AuthPage from './pages/AuthPage'
+import { GuestAssistant, GuestFarms, GuestHistory, GuestTreatment } from './pages/GuestTools'
 import './styles.css'
 
 const Overview = lazy(() => import('./pages/Overview'))
@@ -19,9 +20,9 @@ const Assistant = lazy(() => import('./pages/Assistant'))
 const History = lazy(() => import('./pages/History'))
 const Account = lazy(() => import('./pages/Account'))
 
-function AccountOnly({ children }: { children: ReactNode }) {
+function AccountOnly({ children, guest }: { children: ReactNode; guest?: ReactNode }) {
   const { token } = useAuth()
-  return token ? children : <div className="panel"><Empty title="Private workspace feature" description="This page uses private farm or account records. You can still explore the scanner and the 3D field demo." action={<Link className="button button-outline" to="/app/field">Open 3D field demo</Link>} /></div>
+  return token ? children : guest ?? <div className="panel"><Empty title="Account settings are unavailable in guest mode" action={<Link to="/app">Back to overview</Link>} /></div>
 }
 
 function App() {
@@ -35,9 +36,9 @@ function App() {
     <Route path="/register" element={<AuthPage key="register" mode="register" />} />
     <Route path="/forgot-password" element={<AuthPage key="forgot" mode="forgot" />} />
     <Route path="/app" element={<Shell />}>
-      <Route index element={<Overview />} /><Route path="scanner" element={<Scanner />} /><Route path="farms" element={<AccountOnly><Farms /></AccountOnly>} />
-      <Route path="field" element={<Field />} /><Route path="weather" element={<Weather />} /><Route path="treatments" element={<Treatments />} />
-      <Route path="assistant" element={<AccountOnly><Assistant /></AccountOnly>} /><Route path="history" element={<AccountOnly><History /></AccountOnly>} /><Route path="history/:scanId" element={<AccountOnly><History /></AccountOnly>} />
+      <Route index element={<Overview />} /><Route path="scanner" element={<Scanner />} /><Route path="farms" element={<AccountOnly guest={<GuestFarms />}><Farms /></AccountOnly>} />
+      <Route path="field" element={<Field />} /><Route path="weather" element={<Weather />} /><Route path="treatments" element={<AccountOnly guest={<GuestTreatment />}><Treatments /></AccountOnly>} />
+      <Route path="assistant" element={<AccountOnly guest={<GuestAssistant />}><Assistant /></AccountOnly>} /><Route path="history" element={<AccountOnly guest={<GuestHistory />}><History /></AccountOnly>} /><Route path="history/:scanId" element={<AccountOnly guest={<GuestHistory />}><History /></AccountOnly>} />
       <Route path="profile" element={<AccountOnly><Account key="profile" /></AccountOnly>} /><Route path="settings" element={<AccountOnly><Account key="settings" settings /></AccountOnly>} />
       <Route path="*" element={<Empty title="Workspace page not found" action={<Link to="/app">Back to overview</Link>} />} />
     </Route>
