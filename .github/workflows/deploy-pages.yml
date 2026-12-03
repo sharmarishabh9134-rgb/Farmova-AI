@@ -27,10 +27,23 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund onnxruntime-web@1.22.0
       - run: npm run build -- --base="/${GITHUB_REPOSITORY#*/}/"
         env:
           VITE_GITHUB_PAGES: 'true'
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      - name: Stage browser inference assets
+        run: |
+          set -euo pipefail
+          origin='https://huggingface.co/rodynaemad/plant-disease-dinov2-small/resolve/main'
+          target='dist/models/guest'
+          mkdir -p "$target/onnx"
+          for file in config.json preprocessor_config.json onnx/model_with_features_quantized.onnx; do
+            curl --fail --show-error --silent --location --retry 2 --max-time 120 "$origin/$file" -o "$target/$file"
+          done
+          node -e 'const c=require("./dist/models/guest/config.json"); if (Object.keys(c.id2label||{}).length!==38) process.exit(1)'
+          test "$(wc -c < "$target/onnx/model_with_features_quantized.onnx")" -gt 1000000
+          cp node_modules/onnxruntime-web/dist/ort.min.mjs node_modules/onnxruntime-web/dist/ort-wasm* "$target/"
       - name: Publish entry pages for direct links
         run: |
           for route in login register forgot-password app app/scanner app/farms app/field app/weather app/treatments app/assistant app/history app/profile app/settings; do
