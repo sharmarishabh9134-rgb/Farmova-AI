@@ -20,6 +20,28 @@ Preparation creates `class_names.json`, `dataset_summary.json`, and three split 
 
 ## Train and evaluate
 
+### Use the Kaggle PlantVillage copy
+
+The [Abdallah Wagih notebook](https://www.kaggle.com/code/abdallahwagih/plant-village-disease-classification-acc-99-6/input) uses the PlantVillage color images. The notebook pull command downloads the notebook. Download the [PlantVillage dataset](https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset) separately. The Farmova pipeline uses the official repository's `leaf-map.json` to group related leaf images and creates its own train, validation and test splits.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install kaggle
+.\.venv\Scripts\kaggle.exe datasets download -d abdallahalidev/plantvillage-dataset -p ml_data/kaggle --unzip
+New-Item -ItemType Directory -Force ml_data/plantvillage-metadata | Out-Null
+Invoke-WebRequest 'https://raw.githubusercontent.com/spMohanty/PlantVillage-Dataset/master/leaf-map.json' -OutFile ml_data/plantvillage-metadata/leaf-map.json
+$images = Get-ChildItem ml_data/kaggle -Directory -Recurse |
+    Where-Object { $_.Name -eq 'color' -and (Test-Path (Join-Path $_.FullName 'Apple___healthy')) } |
+    Select-Object -First 1 -ExpandProperty FullName
+if (-not $images) { throw 'PlantVillage color class folders were not found' }
+.\.venv\Scripts\python.exe -m ml_model.prepare --source ml_data/plantvillage-metadata --images "$images" --output ml_data/kaggle-prepared
+.\.venv\Scripts\python.exe -m ml_model.train --source ml_data/plantvillage-metadata --images "$images" --prepared ml_data/kaggle-prepared --output ml_runs/kaggle-01 --class-weights
+.\.venv\Scripts\python.exe -m ml_model.evaluate --source ml_data/plantvillage-metadata --images "$images" --prepared ml_data/kaggle-prepared --run ml_runs/kaggle-01
+```
+
+Configure the Kaggle CLI on your machine if it requests authentication. Use only `color`. Published notebook accuracy is specific to its run, and Farmova reports its own held-out metrics.
+
+### Use the upstream repository
+
 ```powershell
 .\.venv\Scripts\python.exe -m ml_model.train --source ml_data/PlantVillage-Dataset --prepared ml_data/prepared --output ml_runs/run-01 --class-weights
 .\.venv\Scripts\python.exe -m ml_model.evaluate --source ml_data/PlantVillage-Dataset --prepared ml_data/prepared --run ml_runs/run-01
