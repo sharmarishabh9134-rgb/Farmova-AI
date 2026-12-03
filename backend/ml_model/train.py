@@ -98,7 +98,7 @@ def save_graph(history, output):
 
 
 def train(options):
-    root = options.source / "raw" / "color"
+    root = options.images if options.images is not None else options.source / "raw" / "color"
     labels = read_json(options.prepared / "class_names.json")
     summary = read_json(options.prepared / "dataset_summary.json")
     if labels != summary["training_classes"]:
@@ -164,6 +164,7 @@ def main():
     parser = argparse.ArgumentParser(description="Train the Farmova MobileNetV2 classifier")
     for option in ("source", "prepared", "output"):
         parser.add_argument(f"--{option}", type=Path, required=True)
+    parser.add_argument("--images", type=Path, help="Use the same PlantVillage color folder as preparation")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--head-epochs", type=int, default=15)
