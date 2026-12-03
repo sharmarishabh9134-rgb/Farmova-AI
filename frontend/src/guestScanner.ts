@@ -1,8 +1,8 @@
 import type { Scan } from './api'
 
 export const guestModelCard = 'https://huggingface.co/rodynaemad/plant-disease-dinov2-small'
-const modelRoot = `${guestModelCard}/resolve/main/`
-const runtimeRoot = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/'
+const modelRoot = new URL(`${import.meta.env.BASE_URL}models/guest/`, window.location.origin).href
+const runtimeRoot = new URL(`${import.meta.env.BASE_URL}models/guest/`, window.location.origin).href
 type Tensor = { data: Float32Array }
 type Runtime = {
   env: { wasm: { numThreads: number; wasmPaths: string } }
@@ -20,7 +20,7 @@ async function json<T>(path: string): Promise<T> {
 }
 
 async function load() {
-  const entry = runtimeRoot + 'ort.wasm.min.mjs'
+  const entry = runtimeRoot + 'ort.min.mjs'
   const [ort, configuration, processor] = await Promise.all([
     import(/* @vite-ignore */ entry) as Promise<Runtime>,
     json<{ id2label: Record<string, string> }>('config.json'),
