@@ -35,6 +35,18 @@ async function load() {
 
 let model: ReturnType<typeof load> | undefined
 
+async function withDeadline<T>(operation: Promise<T>, message: string): Promise<T> {
+  let timer: number | undefined
+  try {
+    return await Promise.race([
+      operation,
+      new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error(message)), 90_000) }),
+    ])
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
 function normaliseCrop(value: string) { return value.trim().toLowerCase().replaceAll('_', ' ').split(' (')[0] }
 
 export async function scanGuestPhoto(file: File, crop: string): Promise<Scan> {
@@ -43,7 +55,7 @@ export async function scanGuestPhoto(file: File, crop: string): Promise<Scan> {
   try {
     if (image.width < 16 || image.height < 16 || image.width * image.height > 12_000_000) throw new Error('Use a photo with sides of at least 16 pixels and no more than 12 megapixels.')
     if (!model) model = load().catch(() => { model = undefined; throw new Error('The browser model could not load. Check your connection and retry.') })
-    const { ort, session, labels, processor } = await model
+    const { ort, session, labels, processor } = await withDeadline(model, 'The model is taking too long to load. Check your connection and try again.')
     const guess = normaliseCrop(crop)
     const expected = guess === 'maize' ? 'corn' : guess === 'bell pepper' ? 'pepper, bell' : guess
     if (!Object.values(labels).some(label => normaliseCrop(label.split('___')[0]) === expected)) {
@@ -81,7 +93,7 @@ export async function scanGuestPhoto(file: File, crop: string): Promise<Scan> {
     if (average < .15 || squared / (size * size) - average * average < .005) {
       return uncertainty('The image is dark or lacks detail. Retake a clearly lit photo of one leaf.')
     }
-    const { logits } = await session.run({ pixel_values: new ort.Tensor('float32', input, [1, 3, size, size]) })
+    const { logits } = await withDeadline(session.run({ pixel_values: new ort.Tensor('float32', input, [1, 3, size, size]) }), 'The scan took too long. Try a different browser or device.')
     if (logits?.data.length !== 38 || !Array.from(logits.data).every(Number.isFinite)) throw new Error('The model returned invalid results.')
     const scores = Array.from(logits.data)
     const largest = Math.max(...scores)
