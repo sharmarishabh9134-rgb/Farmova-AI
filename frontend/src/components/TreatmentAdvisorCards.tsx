@@ -1,7 +1,7 @@
 import { ShieldCheck } from 'lucide-react'
-import { useResource } from '../api'
-import type { TreatmentAdvisor, TreatmentOption } from '../api'
-import { Empty, Loading, Notice } from './ui'
+import type { TreatmentOption } from '../api'
+import { getLocalTreatmentReport } from '../data/treatments'
+import { Empty } from './ui'
 
 const categories: { id: TreatmentOption['category']; title: string }[] = [
   { id: 'low_cost', title: 'Low-cost options' },
@@ -11,13 +11,9 @@ const categories: { id: TreatmentOption['category']; title: string }[] = [
 
 export default function TreatmentAdvisorCards({ code, confidence, uncertain, compact = false }: { code: string; confidence?: number | null; uncertain?: boolean; compact?: boolean }) {
   const diagnosisUncertain = Boolean(uncertain || (confidence != null && confidence < 80))
-  const path = diagnosisUncertain ? null : `/treatments/by-code/${encodeURIComponent(code)}`
-  const resource = useResource<TreatmentAdvisor>(path)
+  const report = diagnosisUncertain ? undefined : getLocalTreatmentReport(code)
   if (diagnosisUncertain) return <aside className="advisor-notice"><strong>Diagnosis is uncertain</strong><p>Retake a clear, well-lit image or ask a local agricultural expert to verify the disease before choosing a treatment.</p></aside>
-  if (resource.loading) return <div className="advisor-inline"><Loading label="Loading source-backed options…" /></div>
-  if (resource.error) return <div className="advisor-inline"><Notice retry={resource.refresh}>{resource.error}</Notice></div>
-  const report = resource.data
-  if (!report) return null
+  if (!report) return <div className="advisor-inline"><Empty title="No source-verified options are available for this disease" /></div>
   return <section className={`advisor-section ${compact ? 'advisor-compact' : ''}`}>
     <header className="advisor-heading"><div><span className="eyebrow">Treatment advisor</span><h3>{report.crop} · {report.disease}</h3></div><ShieldCheck size={23} /></header>
     <p className="muted">{report.diagnosis_note}</p>

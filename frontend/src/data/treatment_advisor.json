@@ -1,0 +1,70 @@
+{
+  "sources": [
+    {
+      "id": "tnau-tomato-early-blight",
+      "name": "Tamil Nadu Agricultural University (TNAU) Agritech Portal — Tomato Early Blight",
+      "url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_2.html",
+      "published": "Crop Production Guide — Horticulture 2020 (referenced by TNAU page)",
+      "accessed": "2026-12-04"
+    },
+    {
+      "id": "ppqs-azoxystrobin-mancozeb-label",
+      "name": "Government of India, PPQS — Azoxystrobin 11.5% + Mancozeb 30% WP package label",
+      "url": "https://ppqs.gov.in/sites/default/files/azoxystrobin_11.5_mancozeb_30_wp93fcrystal_crop_protection_ltd_1-merged.pdf#page=12",
+      "published": "Package label registered 2024 (PPQS document)",
+      "accessed": "2026-12-04"
+    }
+  ],
+  "diseases": {
+    "tomato___early_blight": {
+      "crop": "Tomato",
+      "disease": "Early blight (Alternaria solani)",
+      "diagnosis_note": "Image classification is a screening result, not a confirmed diagnosis. Check symptoms and consult a local agricultural expert if uncertain or disease is severe.",
+      "options": [
+        {
+          "id": "debris-removal-rotation",
+          "category": "low_cost",
+          "name": "Remove infected crop debris and rotate crops",
+          "benefits": "Reduces infected plant debris that can carry the pathogen and helps interrupt carry-over between crops.",
+          "guidance": "Remove and destroy infected crop debris; rotate the crop. No chemical dose is involved.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current India-specific cost source found; labor and disposal costs vary by farm.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Use safe handling when removing diseased plants and dispose of debris according to local agricultural guidance. This is preventive crop management, not a guaranteed cure for existing infection.",
+          "source_ids": ["tnau-tomato-early-blight"]
+        },
+        {
+          "id": "trichoderma-seed-treatment",
+          "category": "organic_biological",
+          "name": "Trichoderma asperellum seed treatment",
+          "benefits": "A biological seed treatment included in TNAU integrated disease management guidance for tomato early blight.",
+          "guidance": "TNAU lists 4 g per kg of seed. Use a product labeled for this crop and purpose and follow its current package directions; do not infer a different dose or application method.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current supplier price verified.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Follow the product label and use the protective equipment stated there. Biological products are not a guaranteed cure for established disease.",
+          "source_ids": ["tnau-tomato-early-blight"]
+        },
+        {
+          "id": "azoxystrobin-mancozeb-wp",
+          "category": "standard",
+          "name": "Azoxystrobin 11.5% + Mancozeb 30% WP",
+          "benefits": "The cited PPQS package label lists this formulation for early and late blight in tomato.",
+          "guidance": "The PPQS label lists 750–875 g formulation per hectare in 500 L water, for vegetative and fruiting stages, applied at first disease incidence; it lists 2–3 sprays at 10–15 day intervals. Use only a currently registered product whose label lists tomato and this disease. Never exceed the label.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current retail price verified. Actual costs vary by location, brand and pack size.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "The cited label lists a 3-day pre-harvest interval and 24-hour re-entry period. Follow the current product label for PPE, mixing, re-entry and harvest restrictions. The source label says not to use on unlisted crops or mix with insecticides or plant growth regulators. Confirm current local registration before use.",
+          "source_ids": ["ppqs-azoxystrobin-mancozeb-label"]
+        }
+      ]
+    }
+  },
+  "global_safety": "Treatment choices are source-backed guidance, not a diagnosis or guarantee. Prices are unavailable unless a dated source is shown; actual costs vary by location, brand, quantity and market. Use only products currently registered for the crop and disease, follow the current package label and local agricultural recommendations, and consult an agricultural expert for severe or uncertain cases."
+}

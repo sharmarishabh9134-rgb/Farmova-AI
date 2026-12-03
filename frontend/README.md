@@ -37,6 +37,8 @@ The Pages deployment serves the frontend. To enable sign-in and the farmer works
 
 Market Intelligence keeps the official historical MSP reference data available on Pages without an API connection. Live mandi prices and comparisons require both the hosted API URL above and a server-side `DATA_GOV_IN_API_KEY`; without them the page shows MSP history and an explanatory notice rather than duplicate configuration errors.
 
+The Affordable Treatment Advisor also bundles its reviewed treatment reference data for guest and Pages use. Its current verified coverage is tomato early blight; unsupported crop and disease combinations do not receive generated recommendations.
+
 | Screen | Backend |
 | --- | --- |
 | Registration, login, sign out | `/auth/register`, `/auth/login`, `/auth/logout` |
