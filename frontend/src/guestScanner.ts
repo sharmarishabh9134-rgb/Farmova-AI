@@ -20,16 +20,15 @@ async function json<T>(path: string): Promise<T> {
 }
 
 async function load() {
-  const entry = runtimeRoot + 'ort.min.mjs'
   const [ort, configuration, processor] = await Promise.all([
-    import(/* @vite-ignore */ entry) as Promise<Runtime>,
+    import('onnxruntime-web/wasm') as unknown as Promise<Runtime>,
     json<{ id2label: Record<string, string> }>('config.json'),
     json<Processor>('preprocessor_config.json'),
   ])
   ort.env.wasm.numThreads = 1
   ort.env.wasm.wasmPaths = runtimeRoot
   if (!configuration.id2label || Object.keys(configuration.id2label).length !== 38) throw new Error('Model class labels are unavailable.')
-  const session = await ort.InferenceSession.create(modelRoot + 'onnx/model_with_features_quantized.onnx', { executionProviders: ['wasm'] })
+  const session = await ort.InferenceSession.create(modelRoot + 'onnx/model_with_features.onnx', { executionProviders: ['wasm'] })
   return { ort, session, labels: configuration.id2label, processor }
 }
 
