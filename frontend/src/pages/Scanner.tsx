@@ -6,6 +6,7 @@ import { api, diseaseName, errorText, isHealthy, useResource } from '../api'
 import type { Farm, Scan } from '../api'
 import { useAuth } from '../auth'
 import { guestModelCard, scanGuestPhoto } from '../guestScanner'
+import { saveGuestScan } from './GuestTools'
 import { Empty, Loading, Notice, PageTitle } from '../components/ui'
 
 export default function Scanner() {
@@ -44,7 +45,9 @@ export default function Scanner() {
     setError(''); setBusy(true); setResult(undefined)
     try {
       if (!token) {
-        setResult(await scanGuestPhoto(file, String(values.get('crop_name') || '')))
+        const result = await scanGuestPhoto(file, String(values.get('crop_name') || ''))
+        setResult(result)
+        try { saveGuestScan(result) } catch { setError('This result could not be saved in this browser.') }
         return
       }
       const response = await api.post<Scan>('/detection/predict', data, {
