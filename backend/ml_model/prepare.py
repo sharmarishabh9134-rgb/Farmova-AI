@@ -92,11 +92,11 @@ def fingerprint(rgb):
     return sum(int(bit) << i for i, bit in enumerate(bits))
 
 
-def prepare(source, output, seed):
-    root = source / "raw" / "color"
+def prepare(source, output, seed, images=None):
+    root = images if images is not None else source / "raw" / "color"
     leaf_map = json.loads((source / "leaf-map.json").read_text(encoding="utf-8"))
     if not root.is_dir() or not isinstance(leaf_map, dict) or not leaf_map:
-        raise ValueError("Expected official PlantVillage raw/color and leaf-map.json")
+        raise ValueError("Expected PlantVillage color class folders and an official leaf-map.json")
     rows, rejected = [], []
     discovered = Counter()
     for path in sorted(root.glob("*/*")):
@@ -169,10 +169,11 @@ def prepare(source, output, seed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--images", type=Path, help="Override raw/color with an extracted PlantVillage color folder")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=42)
     options = parser.parse_args()
-    summary = prepare(options.source, options.output, options.seed)
+    summary = prepare(options.source, options.output, options.seed, options.images)
     print(f"Verified {summary['verified_images']} images. Split sizes: {summary['split_sizes']}")
 
 
