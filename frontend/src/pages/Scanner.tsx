@@ -66,7 +66,7 @@ async function screenLeaf(file: File, cropName: string): Promise<Scan> {
     }
     const output = await session.run({ pixel_values: new Tensor('float32', input, [1, 3, 224, 224]) })
     const logits = output.logits?.data
-    if (!logits || logits.length !== labels.length || !Array.from(logits).every(Number.isFinite)) throw new Error('The leaf screening model returned an invalid result. Please try again.')
+    if (!(logits instanceof Float32Array) || logits.length !== labels.length || !Array.from(logits).every(Number.isFinite)) throw new Error('The leaf screening model returned an invalid result. Please try again.')
 
     const crop = normalizedCrop(cropName)
     const candidates = labels.map((label, index) => ({ label, index })).filter(({ label }) => normalizedCrop(label.split('___')[0]) === crop)
@@ -168,4 +168,5 @@ export default function Scanner() {
       </section>
     </div></>
 }
+
 
