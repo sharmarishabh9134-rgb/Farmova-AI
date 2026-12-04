@@ -13,6 +13,14 @@ const groupKey = (group: MspGroup) => group.crop_id + '::' + group.variety
 const liveMarketCrops = new Set(['paddy', 'wheat', 'maize', 'soybean', 'cotton', 'groundnut', 'tur', 'moong', 'urad', 'gram', 'lentil'])
 const marketingSeasons = ['Rabi', 'Kharif', 'Zaid', 'Commercial']
 const zaidCrops = ['Summer moong', 'Watermelon', 'Muskmelon', 'Cucumber', 'Seasonal vegetables']
+const indianStatesAndTerritories = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana',
+  'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur',
+  'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana',
+  'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep',
+  'Puducherry',
+]
 
 export default function Market() {
   const { t } = useLanguage()
@@ -99,24 +107,25 @@ export default function Market() {
         </select>
       </label>
       <label>State
-        <select value={state} onChange={event => { setState(event.target.value); setDistrict(''); setMarket('') }} disabled={!canFetchLive || !report}>
-          <option value="">{canFetchLive ? 'All available states' : 'Live mandi service unavailable'}</option>
-          {(report?.states || []).map(item => <option key={item} value={item}>{item}</option>)}
+        <select value={state} onChange={event => { setState(event.target.value); setDistrict(''); setMarket('') }}>
+          <option value="">All states</option>
+          (report?.states.length ? report.states : indianStatesAndTerritories).map(item => <option key={item} value={item}>{item}</option>)}
         </select>
       </label>
       <label>District
-        <select value={district} onChange={event => { setDistrict(event.target.value); setMarket('') }} disabled={!canFetchLive || !state}>
+        {report?.districts.length ? <select value={district} onChange={event => { setDistrict(event.target.value); setMarket('') }}>
           <option value="">All available districts</option>
-          {(report?.districts || []).map(item => <option key={item} value={item}>{item}</option>)}
-        </select>
+          {report.districts.map(item => <option key={item} value={item}>{item}</option>)}
+        </select> : <input value={district} onChange={event => { setDistrict(event.target.value); setMarket('') }} placeholder="Enter district" aria-label="District" />}
       </label>
       <label>Mandi / market
-        <select value={market} onChange={event => setMarket(event.target.value)} disabled={!canFetchLive || !district}>
+        {report?.markets.length ? <select value={market} onChange={event => setMarket(event.target.value)}>
           <option value="">All available mandis</option>
-          {(report?.markets || []).map(item => <option key={item} value={item}>{item}</option>)}
-        </select>
+          {report.markets.map(item => <option key={item} value={item}>{item}</option>)}
+        </select> : <input value={market} onChange={event => setMarket(event.target.value)} placeholder="Enter mandi or market" aria-label="Mandi or market" />}
       </label>
     </section>
+    {!hostedApiConfigured && <div className="market-connect-note"><AlertTriangle size={18} /><span>Choose a state and enter a district or mandi. These location filters are ready, but verified live mandi prices will appear after the hosted market service is connected.</span></div>}
     {!hasSeasonData ? <section className="panel zaid-market-note">
       <Empty title={`${zaidCrop} market information`} description="ICAR lists watermelon, muskmelon, cucumber, summer moong and vegetables among common Zaid crops. The government MSP dataset has no separate Zaid season, so this page will not show an MSP price for them." />
       <p><a href="https://www.icar.gov.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf" target="_blank" rel="noopener noreferrer">ICAR seasonal crop calendar</a> · <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2294446&lang=2&reg=1" target="_blank" rel="noopener noreferrer">Government MSP coverage</a></p>
