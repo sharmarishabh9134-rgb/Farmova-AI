@@ -21,8 +21,8 @@ def configured_client(request: Request):
 
 
 @router.get("/crops")
-def crops():
-    return list_crops()
+def crops(season: Annotated[str | None, Query(pattern="^(?i:kharif|rabi|commercial)$")] = None):
+    return list_crops(season)
 
 
 @router.get("/prices")
