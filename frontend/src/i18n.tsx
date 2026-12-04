@@ -222,6 +222,26 @@ const kannada: Record<string, string> = {
   'Screen a leaf': 'ಎಲೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ',
 }
 
+const hindi: Record<string, string> = {
+  'Overview': 'अवलोकन', 'AI Plant Scanner': 'AI पौधा स्कैनर', 'My Farms': 'मेरे खेत',
+  '3D Field View': '3D खेत दृश्य', 'Weather Intelligence': 'मौसम जानकारी', 'Disease Treatment': 'रोग उपचार',
+  'Agriculture Resources': 'कृषि संसाधन', 'Market Intelligence': 'बाज़ार जानकारी', 'Scan History': 'स्कैन इतिहास',
+  'Farmova workspace': 'Farmova कार्यक्षेत्र', 'Choose language': 'भाषा चुनें',
+  'English': 'अंग्रेज़ी', 'Hindi': 'हिन्दी', 'Kannada': 'कन्नड़', 'Tamil': 'तमिल', 'Telugu': 'तेलुगु',
+  'Use Kannada': 'कन्नड़ चुनें', 'Use Hindi': 'हिन्दी चुनें', 'Use Tamil': 'तमिल चुनें', 'Use Telugu': 'तेलुगु चुनें',
+  'FARM OVERVIEW': 'खेत का अवलोकन', 'FARMING TOOLS': 'खेती के साधन',
+  'Your farm. Your intelligence.': 'आपका खेत। आपकी समझदारी।', 'Your future.': 'आपका भविष्य।',
+  'Explore Farmova’s free farming tools. Your farm notes and scan history are saved only in this browser.': 'Farmova के मुफ़्त खेती के साधनों का उपयोग करें। आपके खेत के नोट्स और स्कैन इतिहास केवल इसी ब्राउज़र में सहेजे जाते हैं।',
+  'Scan a leaf': 'पत्ती स्कैन करें', 'Start with what your field needs.': 'अपने खेत की ज़रूरत से शुरुआत करें।',
+  'Screen a leaf photo with the configured disease model.': 'तय रोग मॉडल से पत्ती की तस्वीर की जाँच करें।',
+  'Keep farm notes on this device.': 'इस डिवाइस पर खेत के नोट्स रखें।',
+  'Check the forecast for any city or your location.': 'किसी भी शहर या अपने स्थान का मौसम पूर्वानुमान देखें।',
+  'Browse reviewed disease guidance and safety notes.': 'समीक्षित रोग मार्गदर्शन और सुरक्षा संबंधी नोट देखें।',
+  'Visit official agriculture information sources.': 'कृषि की आधिकारिक जानकारी के स्रोत देखें।',
+  'Explore historical MSP and available mandi prices.': 'पुराने MSP और उपलब्ध मंडी भाव देखें।',
+  'Open tool': 'साधन खोलें',
+}
+
 const tamil: Record<string, string> = {
   'Overview': 'கண்ணோட்டம்', 'AI Plant Scanner': 'AI தாவர ஸ்கேனர்', 'My Farms': 'எனது பண்ணைகள்',
   '3D Field View': '3D வயல் காட்சி', 'Weather Intelligence': 'வானிலை தகவல்', 'Disease Treatment': 'நோய் சிகிச்சை',
@@ -279,7 +299,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
-  const t = (text: string) => language === 'kn' ? kannada[text] ?? text : language === 'ta' ? tamil[text] ?? text : language === 'te' ? telugu[text] ?? text : text
+  const t = (text: string) => language === 'kn' ? kannada[text] ?? text : language === 'hi' ? hindi[text] ?? text : language === 'ta' ? tamil[text] ?? text : language === 'te' ? telugu[text] ?? text : text
   return <LanguageContext.Provider value={{ language, setLanguage, t }}>{children}</LanguageContext.Provider>
 }
 
