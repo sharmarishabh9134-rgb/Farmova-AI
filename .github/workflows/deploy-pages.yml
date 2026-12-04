@@ -82,7 +82,7 @@ jobs:
           NODE
       - name: Publish entry pages for direct links
         run: |
-          for route in login register forgot-password app app/scanner app/farms app/field app/weather app/treatments app/history app/profile app/settings; do
+          for route in login register forgot-password app app/scanner app/farms app/field app/weather app/treatments app/history app/resources app/market app/profile app/settings; do
             mkdir -p "dist/$route"
             cp dist/index.html "dist/$route/index.html"
           done
