@@ -10,6 +10,7 @@ import mspData from '../data/msp_historical.json'
 type MspGroup = typeof mspData.groups[number]
 const money = (value: number, digits = 0) => '₹' + new Intl.NumberFormat('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
 const groupKey = (group: MspGroup) => group.crop_id + '::' + group.variety
+const normalizeSeason = (value: string) => value.trim().toLocaleLowerCase('en')
 const liveMarketCrops = new Set(['paddy', 'wheat', 'maize', 'soybean', 'cotton', 'groundnut', 'tur', 'moong', 'urad', 'gram', 'lentil'])
 const marketingSeasons = ['Rabi', 'Kharif', 'Zaid', 'Commercial']
 const zaidCrops = ['Summer moong', 'Watermelon', 'Muskmelon', 'Cucumber', 'Seasonal vegetables']
@@ -27,7 +28,7 @@ export default function Market() {
   const groups = mspData.groups as MspGroup[]
   const [season, setSeason] = useState(() => groups[0].season)
   const [selection, setSelection] = useState(() => groupKey(groups[0]))
-  const seasonGroups = groups.filter(group => group.season.toLowerCase() === season.toLowerCase())
+  const seasonGroups = groups.filter(group => normalizeSeason(group.season) === normalizeSeason(season))
   const selectedGroup = seasonGroups.find(group => groupKey(group) === selection) || seasonGroups[0] || groups[0]
   const hasSeasonData = seasonGroups.length > 0
   const [year, setYear] = useState(selectedGroup.years.at(-1) || '')
@@ -73,8 +74,8 @@ export default function Market() {
   }
 
   function selectSeason(nextSeason: string) {
-    setSeason(nextSeason)
-    const nextGroup = groups.find(group => group.season.toLowerCase() === nextSeason.toLowerCase())
+    const nextGroup = groups.find(group => normalizeSeason(group.season) === normalizeSeason(nextSeason))
+    setSeason(nextGroup?.season || nextSeason)
     setSelection(nextGroup ? groupKey(nextGroup) : '')
     setYear(nextGroup?.years.at(-1) || '')
     setState('')
@@ -153,7 +154,7 @@ export default function Market() {
         <strong className="market-value">{selectedPrice == null ? '—' : money(selectedPrice)}{selectedPrice != null && <small>/{t('quintal')}</small>}</strong>
         <div className="market-crop-line">{selectedGroup.crop} · {selectedGroup.variety}</div>
         <div className="market-crop-line">{season} · {year}</div>
-        {selectedPrice != null && <div className="market-detail">Derived equivalents: {money(selectedPrice / 100, 2)}/kg · {money(selectedPrice / 2, 2)}/50 kg</div>}
+        {selectedPrice != null ? <div className="market-detail">Derived equivalents: {money(selectedPrice / 100, 2)}/kg · {money(selectedPrice / 2, 2)}/50 kg</div> : <div className="market-detail">No official MSP available for this crop, season, and marketing year.</div>}
         {current && <><div className="market-difference">
           {current.status === 'below' ? <ArrowDownRight size={19} /> : current.status === 'above' ? <ArrowUpRight size={19} /> : <TrendingUp size={18} />}
           {money(Math.abs(current.difference_per_quintal))} {current.status === 'at' ? t('difference') : current.status === 'below' ? t('below MSP') : t('above MSP')}
