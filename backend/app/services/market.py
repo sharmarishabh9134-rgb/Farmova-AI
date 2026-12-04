@@ -34,6 +34,7 @@ class MarketNotConfigured(RuntimeError):
 class CropOption(BaseModel):
     id: str
     name: str
+    variety: str
     season: str
     marketing_year: str
 
@@ -116,12 +117,17 @@ def _msp_dataset() -> dict:
     return dataset
 
 
-def list_crops() -> list[CropOption]:
-    return [
-        CropOption(id=key, name=value["name"], season=value["season"],
-                   marketing_year=value["year"])
-        for key, value in _CROPS.items()
-    ]
+def list_crops(season: str | None = None) -> list[CropOption]:
+    season_key = season.strip().casefold() if season else None
+    options = []
+    for group in _msp_dataset()["groups"]:
+        if season_key and group["season"].strip().casefold() != season_key:
+            continue
+        options.append(CropOption(
+            id=group["crop_id"], name=group["crop"], variety=group["variety"],
+            season=group["season"], marketing_year=group["years"][-1],
+        ))
+    return options
 
 
 def _normalized_variety(value: str) -> str:
@@ -129,8 +135,8 @@ def _normalized_variety(value: str) -> str:
 
 
 def get_msp(crop: str, season: str, marketing_year: str, variety: str | None = None) -> MspRecord:
-    key = crop.lower()
-    season_key = season.lower()
+    key = crop.strip().lower()
+    season_key = season.strip().casefold()
     groups = [group for group in _msp_dataset()["groups"]
               if group["crop_id"] == key and group["season"].lower() == season_key]
     selected_variety = variety
