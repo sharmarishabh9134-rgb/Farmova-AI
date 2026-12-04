@@ -13,6 +13,48 @@
       "url": "https://ppqs.gov.in/sites/default/files/azoxystrobin_11.5_mancozeb_30_wp93fcrystal_crop_protection_ltd_1-merged.pdf#page=12",
       "published": "Package label registered 2024 (PPQS document)",
       "accessed": "2026-12-04"
+    },
+    {
+      "id": "tnau-tomato-late-blight",
+      "name": "Tamil Nadu Agricultural University (TNAU) — Tomato Late Blight",
+      "url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_8.html",
+      "published": "Crop Production Guide — Horticulture 2020; TNAU page updated January 2023",
+      "accessed": "2026-12-04"
+    },
+    {
+      "id": "tnau-tomato-septoria-leaf-spot",
+      "name": "Tamil Nadu Agricultural University (TNAU) — Tomato Septoria Leaf Spot",
+      "url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_4.html",
+      "published": "Crop Production Guide — Horticulture 2020; TNAU page updated June 2023",
+      "accessed": "2026-12-04"
+    },
+    {
+      "id": "tnau-potato-early-blight",
+      "name": "Tamil Nadu Agricultural University (TNAU) — Potato Early Blight",
+      "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato_2.html",
+      "published": "TNAU Potato Crop Protection guidance (page undated)",
+      "accessed": "2026-12-04"
+    },
+    {
+      "id": "ppqs-potato-ipm",
+      "name": "Government of India, PPQS — AESA-based IPM Package for Potato",
+      "url": "https://ppqs.gov.in/sites/default/files/potato.pdf#page=29",
+      "published": "PPQS potato integrated pest management package",
+      "accessed": "2026-12-04"
+    },
+    {
+      "id": "tnau-potato-late-blight",
+      "name": "Tamil Nadu Agricultural University (TNAU) — Potato Late Blight",
+      "url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato_1.html",
+      "published": "TNAU Potato Crop Protection guidance (page undated)",
+      "accessed": "2026-12-04"
+    },
+    {
+      "id": "ppqs-metalaxyl-mancozeb-potato-label",
+      "name": "Government of India, PPQS — Metalaxyl-M 4% + Mancozeb 64% WP package label",
+      "url": "https://ppqs.gov.in/sites/default/files/metalaxyl-m_4_mancozeb_64_wp93fsyngenta_india_limited_1.pdf#page=16",
+      "published": "PPQS registered product package label",
+      "accessed": "2026-12-04"
     }
   ],
   "diseases": {
@@ -62,6 +104,174 @@
           "cost_as_of": null,
           "safety": "The cited label lists a 3-day pre-harvest interval and 24-hour re-entry period. Follow the current product label for PPE, mixing, re-entry and harvest restrictions. The source label says not to use on unlisted crops or mix with insecticides or plant growth regulators. Confirm current local registration before use.",
           "source_ids": ["ppqs-azoxystrobin-mancozeb-label"]
+        }
+      ]
+    },
+    "tomato___late_blight": {
+      "crop": "Tomato",
+      "disease": "Late blight (Phytophthora infestans)",
+      "diagnosis_note": "Late blight can spread rapidly in cool, wet weather. Water-soaked dark lesions are not enough to confirm the disease; seek local diagnosis before treatment if symptoms are uncertain.",
+      "options": [
+        {
+          "id": "tomato-late-blight-sanitation",
+          "category": "low_cost",
+          "name": "Improve drainage and remove infected debris",
+          "benefits": "Reduces prolonged wetness and removes infected debris that can carry the pathogen between crops.",
+          "guidance": "Remove and dispose of infected crop debris according to local guidance, maintain good drainage, and rotate away from tomato and related crops. TNAU lists drainage and rotation as integrated disease management practices.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current India-specific cost source found; labor and disposal costs vary by farm.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Avoid handling wet plants when possible and clean tools after use. Sanitation and drainage may reduce spread but do not cure infected tissue.",
+          "source_ids": ["tnau-tomato-late-blight"]
+        },
+        {
+          "id": "tomato-late-blight-trichoderma",
+          "category": "organic_biological",
+          "name": "Trichoderma asperellum soil application",
+          "benefits": "TNAU includes a Trichoderma soil application in integrated management guidance for tomato late blight.",
+          "guidance": "TNAU lists 1 kg per acre for soil application. Use only a product labeled for this crop and purpose, and follow its current package directions. This is preventive support, not a cure for established infection.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current supplier price verified.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Follow the product label and use the protective equipment stated there. Do not treat this as a replacement for diagnosis or an effective control plan during a severe outbreak.",
+          "source_ids": ["tnau-tomato-late-blight"]
+        },
+        {
+          "id": "tomato-late-blight-azoxystrobin-mancozeb",
+          "category": "standard",
+          "name": "Azoxystrobin 11.5% + Mancozeb 30% WP",
+          "benefits": "The cited PPQS package label lists this formulation for late blight in tomato.",
+          "guidance": "The PPQS label lists 750–875 g formulation per hectare in 500 L water, starting at first disease incidence, with 2–3 sprays at 10–15 day intervals. Use only a currently registered product whose label lists tomato and late blight; never exceed the label.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current retail price verified. Actual costs vary by location, brand and pack size.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "The cited label lists a 3-day pre-harvest interval and 24-hour re-entry period. Follow the current product label for PPE, mixing, re-entry and harvest restrictions. Confirm current local registration before use.",
+          "source_ids": ["ppqs-azoxystrobin-mancozeb-label"]
+        }
+      ]
+    },
+    "tomato___septoria_leaf_spot": {
+      "crop": "Tomato",
+      "disease": "Septoria leaf spot (Septoria lycopersici)",
+      "diagnosis_note": "Small gray spots with dark borders can indicate Septoria leaf spot, but other leaf spots can look similar. Confirm the disease locally if symptoms are unclear.",
+      "options": [
+        {
+          "id": "tomato-septoria-remove-affected-parts",
+          "category": "low_cost",
+          "name": "Remove affected leaves and crop debris",
+          "benefits": "Removes infected plant material; the pathogen can spread from debris through rain splash or wind.",
+          "guidance": "Remove and destroy affected plant parts and crop debris. Avoid overhead watering and working among wet plants to reduce splash and contact spread.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current India-specific cost source found; labor and disposal costs vary by farm.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Do not compost diseased material unless local agricultural guidance allows it. Sanitation helps limit spread but may not stop an established infection.",
+          "source_ids": ["tnau-tomato-septoria-leaf-spot"]
+        },
+        {
+          "id": "tomato-septoria-trichoderma-seed-treatment",
+          "category": "organic_biological",
+          "name": "Trichoderma asperellum seed treatment",
+          "benefits": "TNAU lists this biological seed treatment as part of integrated management for Septoria leaf spot.",
+          "guidance": "TNAU lists 4 g per kg of seed. This is a pre-sowing measure, not a treatment for leaves already showing symptoms. Use only a product labeled for this crop and purpose and follow its current package directions.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current supplier price verified.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Follow the product label and use the protective equipment stated there. Do not apply seed-treatment directions to growing plants.",
+          "source_ids": ["tnau-tomato-septoria-leaf-spot"]
+        },
+        {
+          "id": "tomato-septoria-fungicide-label-check",
+          "category": "standard",
+          "name": "Fluxapyroxad + pyraclostrobin formulation",
+          "benefits": "TNAU lists this fungicide combination among its management options for tomato Septoria leaf spot.",
+          "guidance": "TNAU lists 200–250 ml per hectare. Before use, confirm that the exact product is currently registered and its label lists tomato and Septoria leaf spot. Follow that product label for dose, water volume, interval, PPE, re-entry and harvest restrictions.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current retail price verified. Actual costs vary by location, brand and pack size.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "The TNAU page references a 2020 crop guide. Verify current local registration and the product label before spraying; never apply a dose from a different formulation.",
+          "source_ids": ["tnau-tomato-septoria-leaf-spot"]
+        }
+      ]
+    },
+    "potato___early_blight": {
+      "crop": "Potato",
+      "disease": "Early blight (Alternaria solani)",
+      "diagnosis_note": "Early blight often forms dark, target-like rings on older leaves. Nutrient problems and other leaf spots may look similar, so confirm uncertain cases before spraying.",
+      "options": [
+        {
+          "id": "potato-early-blight-seed-and-debris",
+          "category": "low_cost",
+          "name": "Use healthy seed tubers and remove infected debris",
+          "benefits": "Reduces sources of the fungus that can persist in infected seed tubers and plant debris.",
+          "guidance": "Plant disease-free seed tubers, remove and destroy infected plant debris, and rotate crops. TNAU notes that the pathogen can persist in soil and affected debris.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current India-specific cost source found; seed and labor costs vary by farm.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Dispose of diseased debris according to local guidance. These practices reduce carry-over but do not reverse existing leaf damage.",
+          "source_ids": ["tnau-potato-early-blight"]
+        },
+        {
+          "id": "potato-early-blight-current-fungicide-label",
+          "category": "standard",
+          "name": "Choose a currently registered potato fungicide",
+          "benefits": "The PPQS potato IPM package includes chemical management guidance for early blight, but product registrations and labels can change.",
+          "guidance": "Ask a local agricultural extension office for a product currently registered for potato early blight. Use it only if its exact label lists potato and this disease; follow the label for dose, timing, PPE, re-entry and pre-harvest interval.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No specific current product or dependable local price verified.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Do not use obsolete chemicals or copy a dose from another crop or formulation. Follow current local registration and label directions.",
+          "source_ids": ["ppqs-potato-ipm"]
+        }
+      ]
+    },
+    "potato___late_blight": {
+      "crop": "Potato",
+      "disease": "Late blight (Phytophthora infestans)",
+      "diagnosis_note": "Late blight can spread quickly in cool, humid weather. Water-soaked dark lesions and white growth under leaves are warning signs; seek prompt local confirmation if uncertain.",
+      "options": [
+        {
+          "id": "potato-late-blight-healthy-tubers",
+          "category": "low_cost",
+          "name": "Use healthy seed tubers and remove diseased plants",
+          "benefits": "Infected seed tubers are an important source of late blight between crops.",
+          "guidance": "Plant certified or otherwise disease-free seed tubers, remove diseased plants and tubers, and avoid storing visibly infected tubers. TNAU also recommends resistant varieties where locally suitable.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current India-specific cost source found; seed and disposal costs vary by farm.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Dispose of infected plants and tubers according to local agricultural guidance. This reduces carry-over but is not a cure for an active field outbreak.",
+          "source_ids": ["tnau-potato-late-blight"]
+        },
+        {
+          "id": "potato-late-blight-metalaxyl-mancozeb",
+          "category": "standard",
+          "name": "Metalaxyl-M 4% + Mancozeb 64% WP",
+          "benefits": "The cited PPQS package label lists this formulation for late blight in potato.",
+          "guidance": "Use only if the current product package label lists potato and late blight. Follow that exact label for dose, spray interval, maximum applications, water volume and harvest timing; do not use the rate of another formulation.",
+          "approximate_cost_inr": null,
+          "cost_unit": "Price not available",
+          "cost_basis": "No reliable current retail price verified. Actual costs vary by location, brand and pack size.",
+          "cost_source": null,
+          "cost_as_of": null,
+          "safety": "Follow the current PPQS-approved product label for PPE, mixing, re-entry and pre-harvest interval. Never apply to crops not listed on the label.",
+          "source_ids": ["ppqs-metalaxyl-mancozeb-potato-label"]
         }
       ]
     }
