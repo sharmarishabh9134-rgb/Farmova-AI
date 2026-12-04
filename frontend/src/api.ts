@@ -63,7 +63,7 @@ export type Weather = {
   hourly: { time: string[]; temperature_2m: (number | null)[]; relative_humidity_2m: (number | null)[]; rain: (number | null)[]; wind_speed_10m: (number | null)[] }
   hourly_units: Record<string, string>
 }
-export type MarketCrop = { id: string; name: string; season: string; marketing_year: string }
+export type MarketCrop = { id: string; name: string; variety: string; season: string; marketing_year: string }
 export type MarketRecord = {
   state: string; district: string; market: string; commodity: string; variety: string | null; grade: string | null
   arrival_date: string; min_price: number | null; max_price: number | null; modal_price: number; stale: boolean
@@ -85,3 +85,4 @@ export const diseaseName = (name: string | null) => name ? name.split('___').at(
 export const isHealthy = (scan: Scan) => scan.predicted_disease?.split('___').at(-1)?.toLowerCase() === 'healthy'
 export const dateLabel = (date: string) => new Date(date).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 export const weatherPath = (farm: Farm) => `/weather?latitude=${farm.latitude}&longitude=${farm.longitude}&days=3`
+
