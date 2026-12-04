@@ -125,7 +125,6 @@ export default function Market() {
         </select> : <input value={market} onChange={event => setMarket(event.target.value)} placeholder="Enter mandi or market" aria-label="Mandi or market" />}
       </label>
     </section>
-    {!hostedApiConfigured && <div className="market-connect-note"><AlertTriangle size={18} /><span>Choose a state and enter a district or mandi. These location filters are ready, but verified live mandi prices will appear after the hosted market service is connected.</span></div>}
     {!hasSeasonData ? <section className="panel zaid-market-note">
       <Empty title={`${zaidCrop} market information`} description="ICAR lists watermelon, muskmelon, cucumber, summer moong and vegetables among common Zaid crops. The government MSP dataset has no separate Zaid season, so this page will not show an MSP price for them." />
       <p><a href="https://www.icar.gov.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf" target="_blank" rel="noopener noreferrer">ICAR seasonal crop calendar</a> · <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2294446&lang=2&reg=1" target="_blank" rel="noopener noreferrer">Government MSP coverage</a></p>
