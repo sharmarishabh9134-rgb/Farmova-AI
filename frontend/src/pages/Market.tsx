@@ -11,24 +11,27 @@ type MspGroup = typeof mspData.groups[number]
 const money = (value: number, digits = 0) => '₹' + new Intl.NumberFormat('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
 const groupKey = (group: MspGroup) => group.crop_id + '::' + group.variety
 const liveMarketCrops = new Set(['paddy', 'wheat', 'maize', 'soybean', 'cotton', 'groundnut', 'tur', 'moong', 'urad', 'gram', 'lentil'])
+const marketingSeasons = ['Rabi', 'Kharif', 'Zaid']
 
 export default function Market() {
   const { t } = useLanguage()
   const groups = mspData.groups as MspGroup[]
+  const [season, setSeason] = useState(() => groups[0].season)
   const [selection, setSelection] = useState(() => groupKey(groups[0]))
   const selectedGroup = groups.find(group => groupKey(group) === selection) || groups[0]
   const [year, setYear] = useState(selectedGroup.years.at(-1) || '')
   const [state, setState] = useState('')
   const [district, setDistrict] = useState('')
   const [market, setMarket] = useState('')
+  const seasonMatchesCrop = season.toLowerCase() === selectedGroup.season.toLowerCase()
   const yearIndex = selectedGroup.years.indexOf(year)
-  const selectedPrice = yearIndex >= 0 ? selectedGroup.msp[yearIndex] : selectedGroup.msp.at(-1)!
-  const isLatestMsp = year === selectedGroup.years.at(-1)
+  const selectedPrice = seasonMatchesCrop && yearIndex >= 0 ? selectedGroup.msp[yearIndex] : null
+  const isLatestMsp = seasonMatchesCrop && year === selectedGroup.years.at(-1)
   const canFetchLive = hostedApiConfigured && isLatestMsp && liveMarketCrops.has(selectedGroup.crop_id)
   const comparisonQuery = useMemo(() => {
     const params = new URLSearchParams({
       crop: selectedGroup.crop_id,
-      season: selectedGroup.season.toLowerCase(),
+      season: season.toLowerCase(),
       marketing_year: year,
       variety: selectedGroup.variety,
     })
@@ -36,22 +39,31 @@ export default function Market() {
     if (district) params.set('district', district)
     if (market) params.set('market', market)
     return params.toString()
-  }, [selectedGroup, year, state, district, market])
+  }, [selectedGroup, season, year, state, district, market])
   const comparison = useResource<MarketComparison>(canFetchLive ? '/market/comparison?' + comparisonQuery : null)
   const current = comparison.data?.comparison
   const report = comparison.data?.price_report
   const records = report?.records || []
   const marketHistory = market ? [...records].reverse().map(record => ({ date: record.arrival_date, price: record.modal_price })) : []
-  const mspHistory = selectedGroup.years.map((marketingYear, index) => ({
+  const mspHistory = seasonMatchesCrop ? selectedGroup.years.map((marketingYear, index) => ({
     date: marketingYear, price: selectedGroup.msp[index],
-  }))
+  })) : []
   const stale = current?.mandi.stale || comparison.data?.price_data_stale
 
   function selectGroup(nextKey: string) {
     const next = groups.find(group => groupKey(group) === nextKey)
     if (!next) return
     setSelection(nextKey)
+    setSeason(next.season)
     setYear(next.years.at(-1) || '')
+    setState('')
+    setDistrict('')
+    setMarket('')
+  }
+
+  function selectSeason(nextSeason: string) {
+    setSeason(nextSeason)
+    setYear(nextSeason.toLowerCase() === selectedGroup.season.toLowerCase() ? selectedGroup.years.at(-1) || '' : '')
     setState('')
     setDistrict('')
     setMarket('')
@@ -70,11 +82,13 @@ export default function Market() {
         </select>
       </label>
       <label>Marketing season
-        <input value={selectedGroup.season} readOnly aria-label="Marketing season" />
+        <select value={season} onChange={event => selectSeason(event.target.value)}>
+          {marketingSeasons.map(value => <option key={value} value={value}>{value}</option>)}
+        </select>
       </label>
       <label>Marketing year
-        <select value={year} onChange={event => setYear(event.target.value)}>
-          {selectedGroup.years.map(value => <option key={value} value={value}>{value}</option>)}
+        <select value={year} onChange={event => setYear(event.target.value)} disabled={!seasonMatchesCrop}>
+          {seasonMatchesCrop ? selectedGroup.years.map(value => <option key={value} value={value}>{value}</option>) : <option value="">No MSP years for this crop and season</option>}
         </select>
       </label>
       <label>State
@@ -96,10 +110,12 @@ export default function Market() {
         </select>
       </label>
     </section>
-    <p className="market-season"><span>MSP season and year:</span> {selectedGroup.season} · {year} · {selectedGroup.variety}</p>
+    <p className="market-season"><span>MSP season and year:</span> {season} · {seasonMatchesCrop ? year : 'No official MSP available'} · {selectedGroup.variety}</p>
+
+    {!seasonMatchesCrop && <div className="market-connect-note"><AlertTriangle size={18} /><span>{season === 'Zaid' ? 'No official historical MSP records for Zaid are included in the current dataset.' : `No official historical MSP is available for ${selectedGroup.crop} in the ${season} season. Choose a crop/variety with data for this season.`}</span></div>}
 
     {hostedApiConfigured && !liveMarketCrops.has(selectedGroup.crop_id) && <div className="market-connect-note"><AlertTriangle size={18} /><span>Historical MSP is available for this crop. Live mandi price matching is not enabled for this crop yet.</span></div>}
-    {hostedApiConfigured && !isLatestMsp && <div className="market-connect-note"><AlertTriangle size={18} /><span>This is a historical MSP year. The page does not compare it with a current mandi price.</span></div>}
+    {hostedApiConfigured && seasonMatchesCrop && !isLatestMsp && <div className="market-connect-note"><AlertTriangle size={18} /><span>This is a historical MSP year. The page does not compare it with a current mandi price.</span></div>}
     {canFetchLive && comparison.error && <Notice retry={comparison.refresh}>{comparison.error}</Notice>}
     {canFetchLive && comparison.loading && <section className="panel"><Loading label="Loading current official mandi prices…" /></section>}
 
@@ -116,10 +132,10 @@ export default function Market() {
       </article>
       <article className="panel market-compare-card">
         <div className="market-card-heading"><span className="market-icon"><Landmark size={21} /></span><span>{t('Official MSP')}</span></div>
-        <strong className="market-value">{money(selectedPrice)}<small>/{t('quintal')}</small></strong>
+        <strong className="market-value">{selectedPrice == null ? '—' : money(selectedPrice)}{selectedPrice != null && <small>/{t('quintal')}</small>}</strong>
         <div className="market-crop-line">{selectedGroup.crop} · {selectedGroup.variety}</div>
-        <div className="market-crop-line">{selectedGroup.season} · {year}</div>
-        <div className="market-detail">Derived equivalents: {money(selectedPrice / 100, 2)}/kg · {money(selectedPrice / 2, 2)}/50 kg</div>
+        <div className="market-crop-line">{season} · {year}</div>
+        {selectedPrice != null && <div className="market-detail">Derived equivalents: {money(selectedPrice / 100, 2)}/kg · {money(selectedPrice / 2, 2)}/50 kg</div>}
         {current && <><div className="market-difference">
           {current.status === 'below' ? <ArrowDownRight size={19} /> : current.status === 'above' ? <ArrowUpRight size={19} /> : <TrendingUp size={18} />}
           {money(Math.abs(current.difference_per_quintal))} {current.status === 'at' ? t('difference') : current.status === 'below' ? t('below MSP') : t('above MSP')}
@@ -128,14 +144,14 @@ export default function Market() {
       {stale && <div className="market-stale" role="status"><AlertTriangle size={18} />{t('The latest market report is for an earlier arrival date; check the source for newer updates.')}</div>}
       <section className="panel market-chart">
         <div className="panel-head"><div><h2>{marketHistory.length > 1 ? t('Reported modal-price history') : 'Official MSP history'}</h2><p>{marketHistory.length > 1 ? t('Only official records returned for this selection are shown.') : 'Historical government MSP values for the selected crop and variety.'}</p></div><TrendingUp size={21} /></div>
-        <div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={marketHistory.length > 1 ? marketHistory : mspHistory} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
+        {seasonMatchesCrop ? <div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={marketHistory.length > 1 ? marketHistory : mspHistory} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
           <defs><linearGradient id="marketPriceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#248b58" stopOpacity={0.2} /><stop offset="95%" stopColor="#248b58" stopOpacity={0} /></linearGradient></defs>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e6ede5" />
           <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={22} />
           <YAxis tick={{ fontSize: 11 }} width={65} tickFormatter={value => '₹' + value} />
           <Tooltip formatter={value => [money(Number(value)), marketHistory.length > 1 ? t('Modal price') : 'MSP per quintal']} />
           <Area type="monotone" dataKey="price" stroke="#19794b" strokeWidth={2.5} fill="url(#marketPriceFill)" />
-        </AreaChart></ResponsiveContainer></div>
+        </AreaChart></ResponsiveContainer></div> : <Empty title="No MSP history for this season" description="Historical prices are shown only when official data exists for the selected crop and season." />}
       </section>
       <section className="market-source panel">
         <div><BadgeIndianRupee size={20} /><b>Data sources and update time</b></div>
@@ -146,3 +162,4 @@ export default function Market() {
     </section>
   </>
 }
+
