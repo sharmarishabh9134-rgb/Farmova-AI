@@ -127,3 +127,50 @@ def test_market_routes_are_registered_and_missing_key_is_unavailable():
     response = client.get("/api/v1/market/prices", params={"crop": "paddy"})
     assert response.status_code == 503
     assert "DATA_GOV_IN_API_KEY" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(("season", "crop", "year", "variety", "price"), [
+    ("Kharif", "paddy", "2026-27", "Common", 2441),
+    ("Rabi", "wheat", "2027-28", None, 2610),
+    ("Commercial", "copra", "2026-27", "Milling copra", 12027),
+])
+def test_market_msp_endpoint_supports_each_season(season, crop, year, variety, price):
+    client = TestClient(create_app(Settings(
+        "postgresql+psycopg://localhost/farmova", "unit-test-secret-value-long-enough",
+    )))
+    params = {"crop": crop, "season": season.upper(), "marketing_year": year}
+    if variety:
+        params["variety"] = variety
+    response = client.get("/api/v1/market/msp", params=params)
+    assert response.status_code == 200
+    assert response.json()["season"].casefold() == season.casefold()
+    assert response.json()["marketing_year"] == year
+    assert response.json()["price_per_quintal"] == price
+
+
+@pytest.mark.parametrize(("season", "expected_crop"), [
+    ("kHaRiF", "paddy"), ("rAbi", "wheat"), ("COMMERCIAL", "copra"),
+])
+def test_market_crop_catalog_filters_by_season(season, expected_crop):
+    client = TestClient(create_app(Settings(
+        "postgresql+psycopg://localhost/farmova", "unit-test-secret-value-long-enough",
+    )))
+    response = client.get("/api/v1/market/crops", params={"season": season})
+    assert response.status_code == 200
+    crops = response.json()
+    assert crops
+    assert all(item["season"].casefold() == season.casefold() for item in crops)
+    assert any(item["id"] == expected_crop for item in crops)
+    assert all(item["marketing_year"] for item in crops)
+
+
+def test_market_msp_endpoint_explains_missing_official_data():
+    client = TestClient(create_app(Settings(
+        "postgresql+psycopg://localhost/farmova", "unit-test-secret-value-long-enough",
+    )))
+    response = client.get("/api/v1/market/msp", params={
+        "crop": "wheat", "season": "Kharif", "marketing_year": "2026-27",
+    })
+    assert response.status_code == 404
+    assert response.json()["detail"] == "No official MSP is available for that crop, season, and marketing year."
+
