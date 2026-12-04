@@ -109,7 +109,7 @@ export default function Market() {
       <label>State
         <select value={state} onChange={event => { setState(event.target.value); setDistrict(''); setMarket('') }}>
           <option value="">All states</option>
-          (report?.states.length ? report.states : indianStatesAndTerritories).map(item => <option key={item} value={item}>{item}</option>)}
+          {(report?.states.length ? report.states : indianStatesAndTerritories).map(item => <option key={item} value={item}>{item}</option>)}
         </select>
       </label>
       <label>District
