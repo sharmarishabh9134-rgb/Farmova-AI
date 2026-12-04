@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Brand } from './ui'
 import { useLanguage } from '../i18n'
+import type { Language } from '../i18n'
 
 const links = [
   ['Overview', '', LayoutDashboard], ['AI Plant Scanner', 'scanner', ScanLine],
@@ -30,9 +31,10 @@ export default function Shell() {
         <button className="icon-button sidebar-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen size={21} /> : <PanelLeftClose size={21} />}</button>
         <button className="icon-button mobile-menu" aria-label="Open workspace navigation" aria-expanded={open} aria-controls="workspace-navigation" onClick={() => setOpen(!open)}><Menu size={22} /></button>
         <span className="workspace-title">{t('Farmova workspace')}</span>
-        <label className="workspace-language"><span className="sr-only">{t('Choose language')}</span><select aria-label={t('Choose language')} value={language} onChange={event => setLanguage(event.target.value as 'en' | 'hi' | 'kn')}><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select></label>
+        <label className="workspace-language"><span className="sr-only">{t('Choose language')}</span><select aria-label={t('Choose language')} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option></select></label>
       </header>
       <main className="workspace-body"><Outlet /></main>
     </div>
   </div>
 }
+
