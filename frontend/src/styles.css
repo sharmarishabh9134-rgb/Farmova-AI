@@ -144,6 +144,7 @@ textarea { resize: vertical; }
 .dashboard-banner .eyebrow, .dashboard-banner .pulse-dot { color: var(--lime); }
 .dashboard-banner .pulse-dot { background: var(--lime); }
 .overview-banner-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.overview-language-options { display: flex; flex-wrap: wrap; gap: 6px; }
 .dashboard-banner .overview-language-tag { border: 0; }
 .dashboard-banner .overview-language-tag[aria-pressed=true] { background: var(--lime); color: var(--deep); }
 .dashboard-banner h1 { font: 400 clamp(44px, 5.4vw, 78px)/.94 var(--display); margin: 10px 0; }
@@ -403,3 +404,4 @@ th { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
