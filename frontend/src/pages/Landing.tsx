@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Box, CloudSun, Crosshair, Languages, Leaf, Menu, MessageCircle, ScanLine, ShieldPlus, Sprout, Upload } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Box, CloudSun, Crosshair, Languages, Leaf, Menu, ScanLine, ShieldPlus, Sprout, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -9,7 +9,6 @@ const features = [
   { icon: ScanLine, title: 'AI plant disease detection', body: 'Screen a leaf photo for supported diseases and review the model’s confidence.' },
   { icon: ShieldPlus, title: 'Smart treatment guidance', body: 'Find curated treatment information for diseases in the Farmova catalog.' },
   { icon: CloudSun, title: 'Weather-based risk alerts', body: 'Check the forecast for your current location or a city.' },
-  { icon: MessageCircle, title: 'Farming Assistant', body: 'Get quick crop-scanning and field-scouting guidance.' },
   { icon: Box, title: 'Interactive 3D field view', body: 'Explore an illustrative photogrammetry farm and its crop zones.' },
   { icon: Languages, title: 'Multilingual preferences', body: 'Use English, Hindi, or Kannada across the workspace.' },
 ]

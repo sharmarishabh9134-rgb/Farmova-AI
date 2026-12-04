@@ -1,250 +1,1 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
-
-export type Language = 'en' | 'hi' | 'kn'
-const storageKey = 'farmova.language'
-
-const kannada: Record<string, string> = {
-  'Overview': 'ಅವಲೋಕನ', 'AI Plant Scanner': 'AI ಸಸ್ಯ ಸ್ಕ್ಯಾನರ್', 'My Farms': 'ನನ್ನ ಹೊಲಗಳು',
-  '3D Field View': '3D ಹೊಲದ ನೋಟ', 'Weather Intelligence': 'ಹವಾಮಾನ ಮಾಹಿತಿ', 'Disease Treatment': 'ರೋಗ ಚಿಕಿತ್ಸೆ',
-  'Explore an interactive 3D farm layout and its crop zones.': 'ಸಂವಹನಾತ್ಮಕ 3D ಹೊಲದ ವಿನ್ಯಾಸ ಮತ್ತು ಬೆಳೆ ವಲಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.',
-  'Drag to rotate': 'ತಿರುಗಿಸಲು ಎಳೆಯಿರಿ', 'Scroll to zoom': 'ಜೂಮ್ ಮಾಡಲು ಸ್ಕ್ರಾಲ್ ಮಾಡಿ',
-  'Click a plot to select': 'ಆಯ್ಕೆ ಮಾಡಲು ಹೊಲದ ಭಾಗವನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ',
-  'Interactive 3D model of a demo farm with six selectable crop zones': 'ಆಯ್ಕೆ ಮಾಡಬಹುದಾದ ಆರು ಬೆಳೆ ವಲಯಗಳಿರುವ ಮಾದರಿ ಹೊಲದ ಸಂವಹನಾತ್ಮಕ 3D ಮಾದರಿ',
-  'This 3D layout is illustrative. It does not represent measured farm boundaries or live crop conditions.': 'ಈ 3D ವಿನ್ಯಾಸವು ಉದಾಹರಣೆಗೆ ಮಾತ್ರ. ಇದು ಅಳೆಯಲಾದ ಹೊಲದ ಗಡಿಗಳು ಅಥವಾ ನೈಜ ಬೆಳೆ ಸ್ಥಿತಿಯನ್ನು ತೋರಿಸುವುದಿಲ್ಲ.',
-  'Click any plot in the 3D view or choose a zone below it.': '3D ನೋಟದಲ್ಲಿರುವ ಹೊಲದ ಭಾಗವನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ ಕೆಳಗಿನ ವಲಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
-  'Orchard': 'ಹಣ್ಣಿನ ತೋಟ', 'Vegetable beds': 'ತರಕಾರಿ ಬೆಡ್‌ಗಳು', 'Cover crops': 'ಕವರ್ ಬೆಳೆಗಳು',
-  'Greenhouse rows': 'ಹಸಿರುಮನೆ ಸಾಲುಗಳು', 'Market garden': 'ಮಾರುಕಟ್ಟೆ ತೋಟ', 'Nursery': 'ಸಸಿಮಡಿ',
-  'Farming Assistant': 'ಕೃಷಿ ಸಹಾಯಕ', 'Scan History': 'ಸ್ಕ್ಯಾನ್ ಇತಿಹಾಸ',
-  'Agriculture Resources': 'ಕೃಷಿ ಸಂಪನ್ಮೂಲಗಳು',
-  'Market Intelligence': 'ಮಾರುಕಟ್ಟೆ ಮಾಹಿತಿ', 'Market filters': 'ಮಾರುಕಟ್ಟೆ ಫಿಲ್ಟರ್‌ಗಳು',
-  'Compare official mandi prices with the Government of India MSP for the selected crop season.': 'ಆಯ್ಕೆ ಮಾಡಿದ ಬೆಳೆ ಋತುವಿನ ಅಧಿಕೃತ ಮಂಡಿ ಬೆಲೆಗಳನ್ನು ಭಾರತ ಸರ್ಕಾರದ MSP ಜೊತೆ ಹೋಲಿಸಿ.',
-  'Refresh prices': 'ಬೆಲೆಗಳನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ', 'Crop': 'ಬೆಳೆ', 'State': 'ರಾಜ್ಯ', 'District': 'ಜಿಲ್ಲೆ',
-  'Mandi / market': 'ಮಂಡಿ / ಮಾರುಕಟ್ಟೆ', 'All available states': 'ಲಭ್ಯವಿರುವ ಎಲ್ಲಾ ರಾಜ್ಯಗಳು',
-  'All available districts': 'ಲಭ್ಯವಿರುವ ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳು', 'All available mandis': 'ಲಭ್ಯವಿರುವ ಎಲ್ಲಾ ಮಂಡಿಗಳು',
-  'MSP season': 'MSP ಋತು', 'Marketing year': 'ಮಾರುಕಟ್ಟೆ ವರ್ಷ', 'Mandi price': 'ಮಂಡಿ ಬೆಲೆ',
-  'Official MSP': 'ಅಧಿಕೃತ MSP', 'quintal': 'ಕ್ವಿಂಟಾಲ್', 'Reported arrival date': 'ವರದಿಯಾದ ಆಗಮನ ದಿನಾಂಕ',
-  'Range': 'ಬೆಲೆ ವ್ಯಾಪ್ತಿ', 'difference': 'ವ್ಯತ್ಯಾಸ', 'below MSP': 'MSP ಗಿಂತ ಕಡಿಮೆ', 'above MSP': 'MSP ಗಿಂತ ಹೆಚ್ಚು',
-  'Market price is below MSP.': 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆ MSP ಗಿಂತ ಕಡಿಮೆಯಿದೆ.',
-  'Market price is at MSP.': 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆ MSP ಗೆ ಸಮವಾಗಿದೆ.',
-  'Market price is above MSP.': 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆ MSP ಗಿಂತ ಹೆಚ್ಚಾಗಿದೆ.',
-  'The latest market report is for an earlier arrival date; check the source for newer updates.': 'ಇತ್ತೀಚಿನ ಮಾರುಕಟ್ಟೆ ವರದಿ ಹಿಂದಿನ ಆಗಮನ ದಿನಾಂಕದ್ದಾಗಿದೆ; ಹೊಸ ಮಾಹಿತಿಗಾಗಿ ಮೂಲವನ್ನು ಪರಿಶೀಲಿಸಿ.',
-  'Reported modal-price history': 'ವರದಿಯಾದ ಸರಾಸರಿ ಬೆಲೆ ಇತಿಹಾಸ',
-  'Only official records returned for this selection are shown.': 'ಈ ಆಯ್ಕೆಗೆ ಅಧಿಕೃತ ಮೂಲದಿಂದ ಬಂದ ದಾಖಲೆಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.',
-  'A history chart will appear when the official source returns multiple records for this mandi and crop.': 'ಈ ಮಂಡಿ ಮತ್ತು ಬೆಳೆಗೆ ಅಧಿಕೃತ ಮೂಲವು ಹಲವು ದಾಖಲೆಗಳನ್ನು ನೀಡಿದಾಗ ಇತಿಹಾಸದ ಚಾರ್ಟ್ ಕಾಣಿಸುತ್ತದೆ.',
-  'Data sources and update time': 'ಡೇಟಾ ಮೂಲಗಳು ಮತ್ತು ನವೀಕರಣ ಸಮಯ', 'retrieved': 'ಪಡೆದ ಸಮಯ',
-  'MSP source': 'MSP ಮೂಲ', 'Modal price': 'ಸರಾಸರಿ ಬೆಲೆ',
-  'Trusted Indian agriculture information from official statistics, markets, research and government sources.': 'ಅಧಿಕೃತ ಅಂಕಿಅಂಶಗಳು, ಮಾರುಕಟ್ಟೆಗಳು, ಸಂಶೋಧನೆ ಮತ್ತು ಸರ್ಕಾರಿ ಮೂಲಗಳಿಂದ ವಿಶ್ವಾಸಾರ್ಹ ಭಾರತೀಯ ಕೃಷಿ ಮಾಹಿತಿ.',
-  'These links open external official websites. Farmova AI does not host or display their live data.': 'ಈ ಲಿಂಕ್‌ಗಳು ಬಾಹ್ಯ ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್‌ಗಳನ್ನು ತೆರೆಯುತ್ತವೆ. ಫಾರ್ಮೋವಾ AI ಅವುಗಳ ನೇರ ಡೇಟಾವನ್ನು ಹೋಸ್ಟ್ ಮಾಡುವುದಿಲ್ಲ ಅಥವಾ ತೋರಿಸುವುದಿಲ್ಲ.',
-  'Official agriculture websites': 'ಅಧಿಕೃತ ಕೃಷಿ ವೆಬ್‌ಸೈಟ್‌ಗಳು', 'Official website': 'ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್', 'Open Website': 'ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ',
-  'UPAg – Unified Portal for Agricultural Statistics': 'UPAg – ಕೃಷಿ ಅಂಕಿಅಂಶಗಳ ಏಕೀಕೃತ ಪೋರ್ಟಲ್',
-  'Explore agricultural statistics, crop area, production and yield information.': 'ಕೃಷಿ ಅಂಕಿಅಂಶಗಳು, ಬೆಳೆ ಪ್ರದೇಶ, ಉತ್ಪಾದನೆ ಮತ್ತು ಇಳುವರಿ ಮಾಹಿತಿಯನ್ನು ನೋಡಿ.',
-  'Check agricultural market information, mandi prices and commodity arrivals.': 'ಕೃಷಿ ಮಾರುಕಟ್ಟೆ ಮಾಹಿತಿ, ಮಂಡಿ ಬೆಲೆಗಳು ಮತ್ತು ಸರಕು ಆಗಮನವನ್ನು ಪರಿಶೀಲಿಸಿ.',
-  'ICAR – Indian Council of Agricultural Research': 'ICAR – ಭಾರತೀಯ ಕೃಷಿ ಸಂಶೋಧನಾ ಮಂಡಳಿ',
-  'Explore agricultural research, crop technologies, farming practices and scientific guidance.': 'ಕೃಷಿ ಸಂಶೋಧನೆ, ಬೆಳೆ ತಂತ್ರಜ್ಞಾನ, ಕೃಷಿ ಪದ್ಧತಿಗಳು ಮತ್ತು ವೈಜ್ಞಾನಿಕ ಮಾರ್ಗದರ್ಶನವನ್ನು ನೋಡಿ.',
-  'Access government agriculture schemes, official announcements, policies and farmer-related information.': 'ಸರ್ಕಾರಿ ಕೃಷಿ ಯೋಜನೆಗಳು, ಅಧಿಕೃತ ಪ್ರಕಟಣೆಗಳು, ನೀತಿಗಳು ಮತ್ತು ರೈತರಿಗೆ ಸಂಬಂಧಿಸಿದ ಮಾಹಿತಿಯನ್ನು ಪಡೆಯಿರಿ.',
-  'Preferred reply language': 'ಉತ್ತರದ ಆದ್ಯತೆಯ ಭಾಷೆ',
-  'Farm context': 'ಹೊಲದ ಸಂದರ್ಭ', 'Crop context': 'ಬೆಳೆಯ ಸಂದರ್ಭ',
-  'No crop selected': 'ಯಾವುದೇ ಬೆಳೆ ಆಯ್ಕೆಮಾಡಿಲ್ಲ', 'Latest screening context': 'ಇತ್ತೀಚಿನ ಸ್ಕ್ಯಾನ್ ಮಾಹಿತಿ',
-  'Your saved scan result will be included when available.': 'ಲಭ್ಯವಿದ್ದರೆ ನಿಮ್ಮ ಉಳಿಸಿದ ಸ್ಕ್ಯಾನ್ ಫಲಿತಾಂಶವನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ.',
-  'No AI answer was saved for this question.': 'ಈ ಪ್ರಶ್ನೆಗೆ AI ಉತ್ತರವನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ.',
-  'Ask about crop symptoms, pests, soil, irrigation, or prevention.': 'ಬೆಳೆ ಲಕ್ಷಣಗಳು, ಕೀಟಗಳು, ಮಣ್ಣು, ನೀರಾವರಿ ಅಥವಾ ತಡೆಗಟ್ಟುವಿಕೆ ಬಗ್ಗೆ ಕೇಳಿ.',
-  'Farmova is preparing a careful answer…': 'ಫಾರ್ಮೋವಾ ಎಚ್ಚರಿಕೆಯಿಂದ ಉತ್ತರ ಸಿದ್ಧಪಡಿಸುತ್ತಿದೆ…',
-  'Farmova workspace': 'ಫಾರ್ಮೋವಾ ಕಾರ್ಯಸ್ಥಳ', 'Farmer account': 'ರೈತರ ಖಾತೆ',
-  'Choose language': 'ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ', 'English': 'ಇಂಗ್ಲಿಷ್', 'Hindi': 'ಹಿಂದಿ', 'Kannada': 'ಕನ್ನಡ',
-  'FARM OVERVIEW': 'ಹೊಲದ ಅವಲೋಕನ', 'Your farm. Your intelligence.': 'ನಿಮ್ಮ ಹೊಲ. ನಿಮ್ಮ ಜಾಣ್ಮೆ.',
-  'Your future.': 'ನಿಮ್ಮ ಭವಿಷ್ಯ.', 'Review leaf screenings, field alerts and conditions across your farms.': 'ನಿಮ್ಮ ಹೊಲಗಳ ಎಲೆ ಪರೀಕ್ಷೆ, ಹೊಲದ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಹವಾಮಾನ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.',
-  'Scan a leaf': 'ಎಲೆಯನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ', 'Total scans': 'ಒಟ್ಟು ಸ್ಕ್ಯಾನ್‌ಗಳು',
-  'Healthy plants': 'ಆರೋಗ್ಯಕರ ಸಸ್ಯಗಳು', 'Diseases detected': 'ಪತ್ತೆಯಾದ ರೋಗಗಳು', 'Weather risk': 'ಹವಾಮಾನ ಅಪಾಯ',
-  'Review alerts': 'ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ', 'Not assessed': 'ಮೌಲ್ಯಮಾಪನ ಮಾಡಿಲ್ಲ',
-  'Crop health counts reflect the 100 most recent scans.': 'ಬೆಳೆ ಆರೋಗ್ಯದ ಎಣಿಕೆ ಇತ್ತೀಚಿನ 100 ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ಆಧರಿಸಿದೆ.',
-  'Crop health overview': 'ಬೆಳೆ ಆರೋಗ್ಯದ ಅವಲೋಕನ', 'Healthy': 'ಆರೋಗ್ಯಕರ', 'Disease detected': 'ರೋಗ ಪತ್ತೆಯಾಗಿದೆ',
-  'No crop health results yet': 'ಬೆಳೆ ಆರೋಗ್ಯದ ಫಲಿತಾಂಶಗಳಿಲ್ಲ', 'Your saved scans will appear here.': 'ನೀವು ಉಳಿಸಿದ ಸ್ಕ್ಯಾನ್‌ಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.',
-  'Open scanner': 'ಸ್ಕ್ಯಾನರ್ ತೆರೆಯಿರಿ', 'Recent scans': 'ಇತ್ತೀಚಿನ ಸ್ಕ್ಯಾನ್‌ಗಳು', 'View history': 'ಇತಿಹಾಸ ನೋಡಿ',
-  'Crop unspecified': 'ಬೆಳೆ ತಿಳಿಸಿಲ್ಲ', 'No recent scans': 'ಇತ್ತೀಚಿನ ಸ್ಕ್ಯಾನ್‌ಗಳಿಲ್ಲ', 'Farm forecast': 'ಹೊಲದ ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ',
-  'View weather': 'ಹವಾಮಾನ ನೋಡಿ', 'Current conditions': 'ಪ್ರಸ್ತುತ ಹವಾಮಾನ', 'No forecast to show': 'ಮುನ್ಸೂಚನೆ ಲಭ್ಯವಿಲ್ಲ',
-  'Add a farm with coordinates to see its forecast.': 'ಮುನ್ಸೂಚನೆ ನೋಡಲು ಸ್ಥಳ ನಿರ್ದೇಶಾಂಕಗಳೊಂದಿಗೆ ಹೊಲವನ್ನು ಸೇರಿಸಿ.',
-  'Disease risk alerts': 'ರೋಗ ಅಪಾಯದ ಎಚ್ಚರಿಕೆಗಳು', 'View field': 'ಹೊಲ ನೋಡಿ', 'No active field alerts': 'ಸಕ್ರಿಯ ಹೊಲದ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ',
-  'Available alerts appear when logged for your zones.': 'ನಿಮ್ಮ ವಲಯಗಳಿಗೆ ಎಚ್ಚರಿಕೆಗಳು ದಾಖಲಾದಾಗ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.',
-  'Farm activity': 'ಹೊಲದ ಚಟುವಟಿಕೆ', 'Updated': 'ನವೀಕರಿಸಲಾಗಿದೆ', 'No farms added': 'ಹೊಲಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ',
-  'Quick actions': 'ತ್ವರಿತ ಕ್ರಮಗಳು', 'Manage farms': 'ಹೊಲಗಳನ್ನು ನಿರ್ವಹಿಸಿ', 'Ask the assistant': 'ಸಹಾಯಕರನ್ನು ಕೇಳಿ',
-  'Manage your language preference and account security.': 'ನಿಮ್ಮ ಭಾಷೆಯ ಆಯ್ಕೆ ಮತ್ತು ಖಾತೆಯ ಭದ್ರತೆಯನ್ನು ನಿರ್ವಹಿಸಿ.',
-  'Manage your Farmova account and contact details.': 'ನಿಮ್ಮ ಫಾರ್ಮೋವಾ ಖಾತೆ ಮತ್ತು ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ನಿರ್ವಹಿಸಿ.',
-  'Preferred language': 'ಆದ್ಯತೆಯ ಭಾಷೆ', 'Personal information': 'ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ', 'Full name': 'ಪೂರ್ಣ ಹೆಸರು',
-  'Region': 'ಪ್ರದೇಶ', 'Phone number': 'ದೂರವಾಣಿ ಸಂಖ್ಯೆ', 'Language': 'ಭಾಷೆ', 'Select language': 'ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ',
-  'Save changes': 'ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ', 'Change password': 'ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ', 'Current password': 'ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್',
-  'New password': 'ಹೊಸ ಪಾಸ್‌ವರ್ಡ್', 'Confirm new password': 'ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ', 'Account details': 'ಖಾತೆಯ ವಿವರಗಳು',
-  'Email': 'ಇಮೇಲ್', 'Member since': 'ಸದಸ್ಯರಾದ ದಿನಾಂಕ', 'Passwords do not match.': 'ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.',
-  'Changes saved.': 'ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.',
-  'Look up curated disease guidance and revisit saved questions.': 'ಪರಿಶೀಲಿತ ರೋಗ ಮಾರ್ಗದರ್ಶನವನ್ನು ಹುಡುಕಿ ಮತ್ತು ಉಳಿಸಿದ ಪ್ರಶ್ನೆಗಳನ್ನು ಮತ್ತೆ ನೋಡಿ.',
-  'Farmova assistant': 'ಫಾರ್ಮೋವಾ ಸಹಾಯಕ', 'Language preference': 'ಭಾಷೆಯ ಆಯ್ಕೆ',
-  'The current assistant looks up exact disease codes. Free-form advice and translated replies are unavailable.': 'ಈ ಸಹಾಯಕ ನಿಖರ ರೋಗ ಸಂಕೇತಗಳನ್ನು ಹುಡುಕುತ್ತದೆ. ಮುಕ್ತ ಸಲಹೆ ಮತ್ತು ಅನುವಾದಿತ ಉತ್ತರಗಳು ಲಭ್ಯವಿಲ್ಲ.',
-  'No matching guidance was found in the catalog.': 'ಪಟ್ಟಿಯಲ್ಲಿ ಹೊಂದುವ ಮಾರ್ಗದರ್ಶನ ಕಂಡುಬಂದಿಲ್ಲ.',
-  'Start a conversation': 'ಸಂಭಾಷಣೆ ಆರಂಭಿಸಿ', 'Enter a disease code from the treatment catalog.': 'ಚಿಕಿತ್ಸಾ ಪಟ್ಟಿಯಲ್ಲಿರುವ ರೋಗ ಸಂಕೇತವನ್ನು ನಮೂದಿಸಿ.',
-  'Working on your request…': 'ನಿಮ್ಮ ವಿನಂತಿ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿದೆ…', 'Message to Farmova': 'ಫಾರ್ಮೋವಾಕ್ಕೆ ಸಂದೇಶ',
-  'Enter a disease code or question': 'ರೋಗ ಸಂಕೇತ ಅಥವಾ ಪ್ರಶ್ನೆಯನ್ನು ನಮೂದಿಸಿ', 'Send message': 'ಸಂದೇಶ ಕಳುಹಿಸಿ',
-  'Clear chat': 'ಚಾಟ್ ಅಳಿಸಿ', 'Delete all saved assistant messages?': 'ಉಳಿಸಿದ ಎಲ್ಲಾ ಸಹಾಯಕ ಸಂದೇಶಗಳನ್ನು ಅಳಿಸಬೇಕೆ?',
-  'Retry': 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ', 'Loading…': 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…', 'Loading workspace…': 'ಕಾರ್ಯಸ್ಥಳ ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
-  'Back to overview': 'ಅವಲೋಕನಕ್ಕೆ ಹಿಂತಿರುಗಿ',
-  'Upload a clear photo of one leaf for disease screening.': 'ರೋಗ ಪರೀಕ್ಷೆಗೆ ಒಂದು ಎಲೆಯ ಸ್ಪಷ್ಟ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
-  'Drop a leaf image here': 'ಎಲೆಯ ಚಿತ್ರವನ್ನು ಇಲ್ಲಿ ಬಿಡಿ', 'JPEG or PNG · up to 5 MiB': 'JPEG ಅಥವಾ PNG · ಗರಿಷ್ಠ 5 MiB',
-  'Browse device': 'ಸಾಧನದಿಂದ ಆಯ್ಕೆಮಾಡಿ', 'Replace': 'ಬದಲಾಯಿಸಿ', 'Remove image': 'ಚಿತ್ರ ತೆಗೆದುಹಾಕಿ',
-  'Crop name': 'ಬೆಳೆಯ ಹೆಸರು', 'e.g. Tomato': 'ಉದಾ. ಟೊಮೆಟೊ',
-  'Farm': 'ಹೊಲ', 'No farm selected': 'ಯಾವುದೇ ಹೊಲ ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ', 'Farm options unavailable.': 'ಹೊಲದ ಆಯ್ಕೆಗಳು ಲಭ್ಯವಿಲ್ಲ.',
-  'Screening result': 'ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶ', 'Screening in progress': 'ಪರೀಕ್ಷೆ ನಡೆಯುತ್ತಿದೆ',
-  'No reliable classification': 'ವಿಶ್ವಾಸಾರ್ಹ ವರ್ಗೀಕರಣ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ', 'Unspecified': 'ನಿರ್ದಿಷ್ಟಪಡಿಸಿಲ್ಲ',
-  'Model confidence': 'ಮಾದರಿಯ ವಿಶ್ವಾಸ ಮಟ್ಟ', 'Unavailable': 'ಲಭ್ಯವಿಲ್ಲ', 'Look up treatment': 'ಚಿಕಿತ್ಸೆ ಹುಡುಕಿ',
-  'View saved scan': 'ಉಳಿಸಿದ ಸ್ಕ್ಯಾನ್ ನೋಡಿ', 'Waiting for a leaf photo': 'ಎಲೆಯ ಚಿತ್ರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ',
-  'Your result and any uncertainty warning will appear here.': 'ಫಲಿತಾಂಶ ಮತ್ತು ಅನಿಶ್ಚಿತತೆಯ ಎಚ್ಚರಿಕೆ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.',
-  'Something went wrong. Please try again.': 'ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-  'Farmova’s backend could not be reached. Check your connection and try again.': 'ಫಾರ್ಮೋವಾ ಸರ್ವರ್ ಸಂಪರ್ಕವಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-  'The service could not complete this request. Please try again.': 'ಈ ವಿನಂತಿಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-  'Create your account': 'ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಿ', 'Welcome back.': 'ಮತ್ತೆ ಸ್ವಾಗತ.', 'Forgot password?': 'ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?',
-  'Password recovery is currently unavailable.': 'ಈಗ ಪಾಸ್‌ವರ್ಡ್ ಮರುಪಡೆಯುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ.',
-  'Set up your Farmova workspace.': 'ನಿಮ್ಮ ಫಾರ್ಮೋವಾ ಕಾರ್ಯಸ್ಥಳವನ್ನು ಸಿದ್ಧಪಡಿಸಿ.',
-  'Back to home': 'ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ',
-  'Email address': 'ಇಮೇಲ್ ವಿಳಾಸ', 'Password': 'ಪಾಸ್‌ವರ್ಡ್', 'Confirm password': 'ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ',
-  'Use an international number with a country code': 'ದೇಶದ ಕೋಡ್ ಸಹಿತ ಅಂತರರಾಷ್ಟ್ರೀಯ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಿ',
-  'Hide password': 'ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ', 'Show password': 'ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ',
-  'Already have an account?': 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?', 'New to Farmova?': 'ಫಾರ್ಮೋವಾಕ್ಕೆ ಹೊಸಬರೇ?',
-  'Grow smarter.': 'ಜಾಣ್ಮೆಯಿಂದ ಬೆಳೆಸಿ.', 'Harvest better.': 'ಉತ್ತಮ ಫಸಲು ಪಡೆಯಿರಿ.',
-  'Selected leaf preview': 'ಆಯ್ಕೆಮಾಡಿದ ಎಲೆಯ ಪೂರ್ವವೀಕ್ಷಣೆ', 'Choose a nonempty JPEG or PNG image up to 5 MiB.': '5 MiB ವರೆಗಿನ ಖಾಲಿಯಲ್ಲದ JPEG ಅಥವಾ PNG ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
-  'This result could not be saved in this browser.': 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಫಲಿತಾಂಶವನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.', 'Analyzing leaf…': 'ಎಲೆಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…',
-  'Screening image…': 'ಚಿತ್ರವನ್ನು ಪರೀಕ್ಷಿಸಲಾಗುತ್ತಿದೆ…', 'Scan Plant': 'ಸಸ್ಯವನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
-  'Uncertain': 'ಅನಿಶ್ಚಿತ', 'Healthy screening result': 'ಆರೋಗ್ಯಕರ ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶ',
-  'Home': 'ಮುಖಪುಟ', 'Features': 'ವೈಶಿಷ್ಟ್ಯಗಳು', 'How It Works': 'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ', 'About': 'ಕುರಿತು',
-  'Get Started': 'ಪ್ರಾರಂಭಿಸಿ', 'THE FUTURE OF INTELLIGENT FARMING': 'ಬುದ್ಧಿವಂತ ಕೃಷಿಯ ಭವಿಷ್ಯ',
-  'Grow Smarter.': 'ಜಾಣ್ಮೆಯಿಂದ ಬೆಳೆಸಿ.', 'Detect Earlier.': 'ಮೊದಲೇ ಪತ್ತೆಹಚ್ಚಿ.', 'Harvest Better.': 'ಉತ್ತಮ ಫಸಲು ಪಡೆಯಿರಿ.',
-  'Meet your intelligent farming companion. Detect plant diseases, understand crop health, and make smarter farming decisions with AI.': 'ನಿಮ್ಮ ಬುದ್ಧಿವಂತ ಕೃಷಿ ಸಹಾಯಕನನ್ನು ಪರಿಚಯಿಸಿ. ಸಸ್ಯ ರೋಗಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಿ, ಬೆಳೆ ಆರೋಗ್ಯ ತಿಳಿದುಕೊಳ್ಳಿ ಮತ್ತು AI ಮೂಲಕ ಉತ್ತಮ ಕೃಷಿ ನಿರ್ಧಾರಗಳನ್ನು ಕೈಗೊಳ್ಳಿ.',
-  'Start Scanning': 'ಸ್ಕ್ಯಾನ್ ಪ್ರಾರಂಭಿಸಿ',
-  'LEAF SCANNER': 'ಎಲೆ ಸ್ಕ್ಯಾನರ್', 'Preview': 'ಪೂರ್ವವೀಕ್ಷಣೆ', 'Leaf screening': 'ಎಲೆ ಪರೀಕ್ಷೆ', 'Upload a photo to begin': 'ಪ್ರಾರಂಭಿಸಲು ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
-  'PLANT HEALTH · IMAGING': 'ಸಸ್ಯ ಆರೋಗ್ಯ · ಚಿತ್ರಣ', 'Leaf image screening': 'ಎಲೆ ಚಿತ್ರದ ಪರೀಕ್ಷೆ',
-  'Farm-level forecasts': 'ಹೊಲದ ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ', 'Crop and field management': 'ಬೆಳೆ ಮತ್ತು ಹೊಲ ನಿರ್ವಹಣೆ',
-  'Crop screening, field records, and weather in one workspace.': 'ಬೆಳೆ ಪರೀಕ್ಷೆ, ಹೊಲದ ದಾಖಲೆಗಳು ಮತ್ತು ಹವಾಮಾನ ಒಂದೇ ಕಾರ್ಯಸ್ಥಳದಲ್ಲಿ.',
-  'Know what’s growing.': 'ಏನು ಬೆಳೆಯುತ್ತಿದೆ ತಿಳಿಯಿರಿ.', 'Know what needs attention.': 'ಯಾವುದಕ್ಕೆ ಗಮನ ಬೇಕು ತಿಳಿಯಿರಿ.',
-  'AI plant disease detection': 'AI ಸಸ್ಯ ರೋಗ ಪತ್ತೆ', 'Screen a leaf photo for supported diseases and review the model’s confidence.': 'ಬೆಂಬಲಿತ ರೋಗಗಳಿಗಾಗಿ ಎಲೆಯ ಚಿತ್ರವನ್ನು ಪರೀಕ್ಷಿಸಿ ಮತ್ತು ಮಾದರಿಯ ವಿಶ್ವಾಸ ಮಟ್ಟವನ್ನು ಪರಿಶೀಲಿಸಿ.',
-  'Smart treatment guidance': 'ಸ್ಮಾರ್ಟ್ ಚಿಕಿತ್ಸೆ ಮಾರ್ಗದರ್ಶನ', 'Find curated treatment information for diseases in the Farmova catalog.': 'ಫಾರ್ಮೋವಾ ಪಟ್ಟಿಯಲ್ಲಿರುವ ರೋಗಗಳಿಗೆ ಪರಿಶೀಲಿತ ಚಿಕಿತ್ಸಾ ಮಾಹಿತಿಯನ್ನು ಹುಡುಕಿ.',
-  'Weather-based risk alerts': 'ಹವಾಮಾನ ಆಧಾರಿತ ಅಪಾಯದ ಎಚ್ಚರಿಕೆಗಳು', 'Track the forecast for your farm and review field alerts when they are available.': 'ನಿಮ್ಮ ಹೊಲದ ಮುನ್ಸೂಚನೆಯನ್ನು ಗಮನಿಸಿ ಮತ್ತು ಲಭ್ಯವಿರುವ ಹೊಲದ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
-  'AI farming assistant': 'AI ಕೃಷಿ ಸಹಾಯಕ', 'Look up crop disease guidance and keep your conversations in one place.': 'ಬೆಳೆ ರೋಗ ಮಾರ್ಗದರ್ಶನವನ್ನು ಹುಡುಕಿ ಮತ್ತು ಸಂಭಾಷಣೆಗಳನ್ನು ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ ಉಳಿಸಿ.',
-  'Interactive 3D field view': 'ಸಂವಾದಾತ್ಮಕ 3D ಹೊಲದ ನೋಟ', 'Explore an isometric farm and inspect the zones connected to your account.': 'ಹೊಲದ 3D ನೋಟವನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಖಾತೆಗೆ ಸಂಪರ್ಕಿಸಿದ ವಲಯಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
-  'Multilingual preferences': 'ಬಹುಭಾಷಾ ಆಯ್ಕೆಗಳು', 'Set English, Hindi, or Kannada as your preferred language.': 'ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡವನ್ನು ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯಾಗಿ ಆಯ್ಕೆಮಾಡಿ.',
-  'FEATURES': 'ವೈಶಿಷ್ಟ್ಯಗಳು', 'HOW IT WORKS': 'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ', 'From leaf photo to': 'ಎಲೆಯ ಚಿತ್ರದಿಂದ', 'the next step.': 'ಮುಂದಿನ ಕ್ರಮದವರೆಗೆ.',
-  'Upload Leaf': 'ಎಲೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ', 'Choose a clear JPEG or PNG.': 'ಸ್ಪಷ್ಟ JPEG ಅಥವಾ PNG ಆಯ್ಕೆಮಾಡಿ.',
-  'AI Analysis': 'AI ವಿಶ್ಲೇಷಣೆ', 'Farmova validates and screens the image.': 'ಫಾರ್ಮೋವಾ ಚಿತ್ರವನ್ನು ಪರಿಶೀಲಿಸಿ ಪರೀಕ್ಷಿಸುತ್ತದೆ.',
-  'Disease Detection': 'ರೋಗ ಪತ್ತೆ', 'Review the result or uncertainty warning.': 'ಫಲಿತಾಂಶ ಅಥವಾ ಅನಿಶ್ಚಿತತೆಯ ಎಚ್ಚರಿಕೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.',
-  'Treatment Guidance': 'ಚಿಕಿತ್ಸಾ ಮಾರ್ಗದರ್ಶನ', 'Open available catalog entries.': 'ಲಭ್ಯವಿರುವ ಪಟ್ಟಿಯ ವಿವರಗಳನ್ನು ತೆರೆಯಿರಿ.',
-  'Smart plant disease detection and farming assistance.': 'ಸ್ಮಾರ್ಟ್ ಸಸ್ಯ ರೋಗ ಪತ್ತೆ ಮತ್ತು ಕೃಷಿ ಸಹಾಯ.', 'Built by': 'ನಿರ್ಮಿಸಿದವರು', 'Team Night Coders': 'ಟೀಮ್ ನೈಟ್ ಕೋಡರ್ಸ್', 'Back to top': 'ಮೇಲಕ್ಕೆ ಹಿಂತಿರುಗಿ',
-  'Manage farms, location coordinates, and crop planting records.': 'ಹೊಲಗಳು, ಸ್ಥಳ ನಿರ್ದೇಶಾಂಕಗಳು ಮತ್ತು ಬೆಳೆ ನೆಡುವ ದಾಖಲೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.',
-  'Keep farm names, locations and crops in this browser.': 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಹೊಲದ ಹೆಸರು, ಸ್ಥಳ ಮತ್ತು ಬೆಳೆಗಳನ್ನು ಉಳಿಸಿ.',
-  'View an interactive 3D farm layout and select a crop zone to inspect its records.': 'ಸಂವಹನಾತ್ಮಕ 3D ಹೊಲದ ವಿನ್ಯಾಸವನ್ನು ನೋಡಿ ಮತ್ತು ದಾಖಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲು ಬೆಳೆ ವಲಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
-  'Current conditions and a three-day forecast for your location.': 'ನಿಮ್ಮ ಸ್ಥಳದ ಪ್ರಸ್ತುತ ಹವಾಮಾನ ಮತ್ತು ಮೂರು ದಿನಗಳ ಮುನ್ಸೂಚನೆ.',
-  'Browse the curated disease catalog and its published treatment guidance.': 'ಪರಿಶೀಲಿತ ರೋಗ ಪಟ್ಟಿಯನ್ನು ಮತ್ತು ಪ್ರಕಟಿತ ಚಿಕಿತ್ಸಾ ಮಾರ್ಗದರ್ಶನವನ್ನು ನೋಡಿ.',
-  'Review scans completed in this browser.': 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾಡಿದ ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
-  'The leaf classifier is unavailable. A trained model must be configured before scanning.': 'ಎಲೆ ವರ್ಗೀಕರಣ ಸಾಧನ ಲಭ್ಯವಿಲ್ಲ. ಸ್ಕ್ಯಾನ್ ಮಾಡುವ ಮೊದಲು ತರಬೇತಿಗೊಂಡ ಮಾದರಿಯನ್ನು ಹೊಂದಿಸಬೇಕು.',
-  'Add farm': 'ಹೊಲ ಸೇರಿಸಿ', 'Edit farm': 'ಹೊಲ ಸಂಪಾದಿಸಿ', 'New farm': 'ಹೊಸ ಹೊಲ', 'Name': 'ಹೆಸರು', 'Location': 'ಸ್ಥಳ',
-  'Total land area': 'ಒಟ್ಟು ಭೂ ವಿಸ್ತೀರ್ಣ', 'Area unit': 'ವಿಸ್ತೀರ್ಣದ ಘಟಕ', 'Select unit': 'ಘಟಕ ಆಯ್ಕೆಮಾಡಿ',
-  'Hectares': 'ಹೆಕ್ಟೇರ್‌ಗಳು', 'Acres': 'ಎಕರೆಗಳು', 'Square meters': 'ಚದರ ಮೀಟರ್‌ಗಳು', 'Soil type': 'ಮಣ್ಣಿನ ವಿಧ',
-  'Description': 'ವಿವರಣೆ', 'Save farm': 'ಹೊಲ ಉಳಿಸಿ', 'Cancel': 'ರದ್ದುಮಾಡಿ', 'Edit crop': 'ಬೆಳೆ ಸಂಪಾದಿಸಿ',
-  'Add crop': 'ಬೆಳೆ ಸೇರಿಸಿ', 'Variety': 'ತಳಿ', 'Planting date': 'ನೆಟ್ಟ ದಿನಾಂಕ',
-  'Expected harvest date': 'ನಿರೀಕ್ಷಿತ ಕೊಯ್ಲು ದಿನಾಂಕ', 'Cultivated area (ha)': 'ಬೆಳೆಸಿದ ವಿಸ್ತೀರ್ಣ (ಹೆಕ್ಟೇರ್)',
-  'Status': 'ಸ್ಥಿತಿ', 'Save crop': 'ಬೆಳೆ ಉಳಿಸಿ', 'Crops': 'ಬೆಳೆಗಳು', 'Status unspecified': 'ಸ್ಥಿತಿ ತಿಳಿಸಿಲ್ಲ',
-  'No crops recorded.': 'ಬೆಳೆಗಳನ್ನು ದಾಖಲಿಸಿಲ್ಲ.', 'No farms added yet': 'ಇನ್ನೂ ಹೊಲಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ',
-  'Add a farm to manage its crops and fetch its forecast.': 'ಬೆಳೆಗಳನ್ನು ನಿರ್ವಹಿಸಲು ಮತ್ತು ಮುನ್ಸೂಚನೆ ಪಡೆಯಲು ಹೊಲವನ್ನು ಸೇರಿಸಿ.',
-  'Enter total land area and select its unit together.': 'ಒಟ್ಟು ಭೂ ವಿಸ್ತೀರ್ಣ ಮತ್ತು ಅದರ ಘಟಕ ಎರಡನ್ನೂ ನಮೂದಿಸಿ.',
-  'Harvest date must be on or after planting.': 'ಕೊಯ್ಲು ದಿನಾಂಕವು ನೆಟ್ಟ ದಿನಾಂಕದ ನಂತರ ಅಥವಾ ಅದೇ ದಿನವಾಗಿರಬೇಕು.',
-  'Delete this farm and its crops and zones?': 'ಈ ಹೊಲ ಮತ್ತು ಅದರ ಬೆಳೆಗಳು ಹಾಗೂ ವಲಯಗಳನ್ನು ಅಳಿಸಬೇಕೆ?', 'Delete this crop?': 'ಈ ಬೆಳೆಯನ್ನು ಅಳಿಸಬೇಕೆ?',
-  'planned': 'ಯೋಜಿಸಲಾಗಿದೆ', 'planted': 'ನೆಡಲಾಗಿದೆ', 'growing': 'ಬೆಳೆಯುತ್ತಿದೆ', 'harvested': 'ಕೊಯ್ಲು ಮಾಡಲಾಗಿದೆ', 'failed': 'ವಿಫಲವಾಗಿದೆ',
-  'Disease catalog': 'ರೋಗಗಳ ಪಟ್ಟಿ', 'Search disease catalog': 'ರೋಗಗಳ ಪಟ್ಟಿಯಲ್ಲಿ ಹುಡುಕಿ', 'Search diseases': 'ರೋಗಗಳನ್ನು ಹುಡುಕಿ',
-  'No matching diseases': 'ಹೊಂದುವ ರೋಗಗಳು ಸಿಗಲಿಲ್ಲ', 'The catalog is empty': 'ರೋಗಗಳ ಪಟ್ಟಿ ಖಾಲಿಯಿದೆ',
-  'Treatment guidance': 'ಚಿಕಿತ್ಸಾ ಮಾರ್ಗದರ್ಶನ', 'Disease notes': 'ರೋಗದ ಮಾಹಿತಿ', 'Published treatment entries': 'ಪ್ರಕಟಿತ ಚಿಕಿತ್ಸಾ ವಿವರಗಳು',
-  'No treatment entries have been published': 'ಯಾವುದೇ ಚಿಕಿತ್ಸಾ ವಿವರಗಳನ್ನು ಪ್ರಕಟಿಸಿಲ್ಲ',
-  'Symptoms, prevention, organic and conventional options, and precautions are shown when included in the catalog text.': 'ಪಟ್ಟಿಯಲ್ಲಿ ಲಭ್ಯವಿದ್ದರೆ ಲಕ್ಷಣಗಳು, ತಡೆಗಟ್ಟುವಿಕೆ, ಸಾವಯವ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಆಯ್ಕೆಗಳು ಹಾಗೂ ಮುನ್ನೆಚ್ಚರಿಕೆಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತದೆ.',
-  'Select a disease to continue': 'ಮುಂದುವರಿಯಲು ರೋಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ', 'Delete farm': 'ಹೊಲ ಅಳಿಸಿ', 'Delete crop': 'ಬೆಳೆ ಅಳಿಸಿ',
-  'Scan details': 'ಸ್ಕ್ಯಾನ್ ವಿವರಗಳು', 'Review the saved model output.': 'ಉಳಿಸಿದ ಮಾದರಿ ಫಲಿತಾಂಶವನ್ನು ಪರಿಶೀಲಿಸಿ.', 'History': 'ಇತಿಹಾಸ',
-  'Delete scan': 'ಸ್ಕ್ಯಾನ್ ಅಳಿಸಿ', 'New scan': 'ಹೊಸ ಸ್ಕ್ಯಾನ್', 'Search the latest saved leaf screenings.': 'ಇತ್ತೀಚೆಗೆ ಉಳಿಸಿದ ಎಲೆ ಪರೀಕ್ಷೆಗಳನ್ನು ಹುಡುಕಿ.',
-  'Search scans': 'ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ಹುಡುಕಿ', 'Search crop or disease': 'ಬೆಳೆ ಅಥವಾ ರೋಗವನ್ನು ಹುಡುಕಿ', 'Filter by result': 'ಫಲಿತಾಂಶದ ಪ್ರಕಾರ ವಿಂಗಡಿಸಿ',
-  'All results': 'ಎಲ್ಲ ಫಲಿತಾಂಶಗಳು', 'Result': 'ಫಲಿತಾಂಶ', 'Confidence': 'ವಿಶ್ವಾಸ ಮಟ್ಟ', 'Date': 'ದಿನಾಂಕ', 'Actions': 'ಕ್ರಮಗಳು',
-  'Details': 'ವಿವರಗಳು', 'No matching scans': 'ಹೊಂದುವ ಸ್ಕ್ಯಾನ್‌ಗಳಿಲ್ಲ', 'No saved scans yet': 'ಇನ್ನೂ ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ಉಳಿಸಿಲ್ಲ',
-  'The API does not serve stored images': 'API ಉಳಿಸಿದ ಚಿತ್ರಗಳನ್ನು ಒದಗಿಸುವುದಿಲ್ಲ', 'Thumbnail unavailable': 'ಚಿತ್ರದ ಪೂರ್ವವೀಕ್ಷಣೆ ಲಭ್ಯವಿಲ್ಲ',
-  'Delete this scan and its stored image?': 'ಈ ಸ್ಕ್ಯಾನ್ ಮತ್ತು ಉಳಿಸಿದ ಚಿತ್ರವನ್ನು ಅಳಿಸಬೇಕೆ?', 'Scan history': 'ಸ್ಕ್ಯಾನ್ ಇತಿಹಾಸ',
-  'Use Kannada': 'ಕನ್ನಡ ಬಳಸಿ',
-  '3D rendering unavailable': '3D ಪ್ರದರ್ಶನ ಲಭ್ಯವಿಲ್ಲ', 'You can still select a field zone below.': 'ಕೆಳಗೆ ಹೊಲದ ವಲಯವನ್ನು ಆಯ್ಕೆಮಾಡಬಹುದು.',
-  'WebGL is unavailable': 'WebGL ಲಭ್ಯವಿಲ್ಲ', 'Show my fields': 'ನನ್ನ ಹೊಲಗಳನ್ನು ತೋರಿಸಿ', 'Open demo farm': 'ಮಾದರಿ ಹೊಲ ತೆರೆಯಿರಿ',
-  'Demo farm': 'ಮಾದರಿ ಹೊಲ', 'Your field': 'ನಿಮ್ಮ ಹೊಲ', 'Reset view': 'ನೋಟ ಮರುಹೊಂದಿಸಿ',
-  'Demo data · Illustrative zones and layout.': 'ಮಾದರಿ ಮಾಹಿತಿ · ಉದಾಹರಣೆಯ ವಲಯಗಳು ಮತ್ತು ವಿನ್ಯಾಸ.',
-  'Illustrative plant count': 'ಅಂದಾಜು ಸಸ್ಯಗಳ ಸಂಖ್ಯೆ', 'Approximate plot area': 'ಅಂದಾಜು ಜಾಗದ ವಿಸ್ತೀರ್ಣ',
-  'trees': 'ಮರಗಳು', 'plants': 'ಸಸ್ಯಗಳು', 'seedlings': 'ಸಸಿಗಳು',
-  'Sample planning figures only. Plant counts and plot area are illustrative, not measured farm data.': 'ಇವು ಮಾದರಿ ಯೋಜನಾ ಅಂಕಿಗಳು ಮಾತ್ರ. ಸಸ್ಯಗಳ ಸಂಖ್ಯೆ ಮತ್ತು ಜಾಗದ ವಿಸ್ತೀರ್ಣವು ಉದಾಹರಣೆಗೆ ಮಾತ್ರ; ಹೊಲದಲ್ಲಿ ಅಳೆಯಲಾದ ಮಾಹಿತಿಯಲ್ಲ.',
-  'Illustrative layout · Zone names, areas and alerts come from your account.': 'ಉದಾಹರಣೆಯ ವಿನ್ಯಾಸ · ವಲಯಗಳ ಹೆಸರು, ವಿಸ್ತೀರ್ಣ ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಪಡೆಯಲಾಗಿದೆ.',
-  'Select zone': 'ವಲಯ ಆಯ್ಕೆಮಾಡಿ', 'No zones to visualize': 'ತೋರಿಸಲು ವಲಯಗಳಿಲ್ಲ', 'Zone information': 'ವಲಯದ ಮಾಹಿತಿ',
-  'Demo zone · No measured crop health.': 'ಮಾದರಿ ವಲಯ · ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ಅಳೆಯಲಾಗಿಲ್ಲ.',
-  'Active field alerts recorded.': 'ಸಕ್ರಿಯ ಹೊಲದ ಎಚ್ಚರಿಕೆಗಳನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ.', 'Checking field alerts…': 'ಹೊಲದ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…',
-  'Field alerts unavailable.': 'ಹೊಲದ ಎಚ್ಚರಿಕೆಗಳು ಲಭ್ಯವಿಲ್ಲ.', 'No active field alerts recorded. Crop health is unassessed.': 'ಸಕ್ರಿಯ ಹೊಲದ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ. ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಿಲ್ಲ.',
-  'Acknowledge alert': 'ಎಚ್ಚರಿಕೆಯನ್ನು ದೃಢೀಕರಿಸಿ', 'Select a zone': 'ವಲಯ ಆಯ್ಕೆಮಾಡಿ',
-  'Photogrammetry preview of a village farm field': 'ಗ್ರಾಮದ ಹೊಲದ ಫೋಟೋಗ್ರಾಮೆಟ್ರಿ ಪೂರ್ವವೀಕ್ಷಣೆ',
-  'Photogrammetry field reference': 'ಫೋಟೋಗ್ರಾಮೆಟ್ರಿ ಹೊಲದ ಮಾದರಿ', 'View model on CGTrader': 'CGTrader ನಲ್ಲಿ ಮಾದರಿ ನೋಡಿ',
-  'Use my location': 'ನನ್ನ ಸ್ಥಳ ಬಳಸಿ', 'Finding your location…': 'ನಿಮ್ಮ ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…', 'City name': 'ನಗರದ ಹೆಸರು',
-  'Search for a city': 'ನಗರ ಹುಡುಕಿ', 'Searching…': 'ಹುಡುಕಲಾಗುತ್ತಿದೆ…', 'Search': 'ಹುಡುಕಿ', 'City search results': 'ನಗರ ಹುಡುಕಾಟ ಫಲಿತಾಂಶಗಳು',
-  'Saved farm': 'ಉಳಿಸಿದ ಹೊಲ', 'Select a farm': 'ಹೊಲ ಆಯ್ಕೆಮಾಡಿ', 'Choose a location': 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ',
-  'Use your device location or search for a city to see its weather.': 'ಹವಾಮಾನ ನೋಡಲು ಸಾಧನದ ಸ್ಥಳ ಬಳಸಿ ಅಥವಾ ನಗರವನ್ನು ಹುಡುಕಿ.',
-  'Conditions at': 'ಹವಾಮಾನ ಸಮಯ', 'Waiting for the latest conditions': 'ಇತ್ತೀಚಿನ ಹವಾಮಾನಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ', 'Refresh': 'ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ',
-  'Showing the last available forecast.': 'ಕೊನೆಯದಾಗಿ ಲಭ್ಯವಿದ್ದ ಮುನ್ಸೂಚನೆಯನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.', 'Fetching weather…': 'ಹವಾಮಾನ ಪಡೆಯಲಾಗುತ್ತಿದೆ…',
-  'Temperature': 'ತಾಪಮಾನ', 'Humidity': 'ಆರ್ದ್ರತೆ', 'Rainfall': 'ಮಳೆ ಪ್ರಮಾಣ', 'Wind speed': 'ಗಾಳಿಯ ವೇಗ',
-  'Hourly temperature forecast': 'ಗಂಟೆಯ ತಾಪಮಾನ ಮುನ್ಸೂಚನೆ', 'Upcoming conditions': 'ಮುಂದಿನ ಹವಾಮಾನ ಸ್ಥಿತಿ',
-  'Local time': 'ಸ್ಥಳೀಯ ಸಮಯ', 'Precipitation chance': 'ಮಳೆಯ ಸಾಧ್ಯತೆ', 'Wind': 'ಗಾಳಿ',
-  'View recorded field alerts': 'ದಾಖಲಿಸಿದ ಹೊಲದ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಿ', 'Weather data by': 'ಹವಾಮಾನ ಮಾಹಿತಿ:',
-  'Coordinates are sent to Open-Meteo to retrieve the forecast. Conditions refresh every 10 minutes while this page is open and visible.': 'ಮುನ್ಸೂಚನೆ ಪಡೆಯಲು ಸ್ಥಳ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು Open-Meteo ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಈ ಪುಟ ತೆರೆದಿರುವಾಗ ಪ್ರತಿ 10 ನಿಮಿಷಕ್ಕೊಮ್ಮೆ ಹವಾಮಾನ ನವೀಕರಿಸಲಾಗುತ್ತದೆ.',
-  'Location is unavailable in this browser. Search for a city instead.': 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸ್ಥಳ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ. ಬದಲಾಗಿ ನಗರವನ್ನು ಹುಡುಕಿ.',
-  'Location permission was denied. Search for a city instead.': 'ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬದಲಾಗಿ ನಗರವನ್ನು ಹುಡುಕಿ.',
-  'Your location could not be determined. Search for a city or try again.': 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಕಂಡುಹಿಡಿಯಲಾಗಲಿಲ್ಲ. ನಗರ ಹುಡುಕಿ ಅಥವಾ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-  'No matching city found. Try a nearby city or a different spelling.': 'ಹೊಂದುವ ನಗರ ಸಿಗಲಿಲ್ಲ. ಹತ್ತಿರದ ನಗರ ಅಥವಾ ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ.',
-  'City search is temporarily unavailable. Try again or use your current location.': 'ನಗರ ಹುಡುಕಾಟ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ.',
-  'Add a farm': 'ಹೊಲ ಸೇರಿಸಿ',
-  'Farm name': 'ಹೊಲದ ಹೆಸರು', 'Saved farms': 'ಉಳಿಸಿದ ಹೊಲಗಳು', 'No farms saved on this device': 'ಈ ಸಾಧನದಲ್ಲಿ ಹೊಲಗಳನ್ನು ಉಳಿಸಿಲ್ಲ',
-  'Farm records could not be saved on this device.': 'ಈ ಸಾಧನದಲ್ಲಿ ಹೊಲದ ದಾಖಲೆಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.',
-  'Get started with guided questions about scanning and field scouting.': 'ಸ್ಕ್ಯಾನಿಂಗ್ ಮತ್ತು ಹೊಲ ಪರಿಶೀಲನೆಗೆ ಮಾರ್ಗದರ್ಶಿತ ಪ್ರಶ್ನೆಗಳೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ.',
-  'Choose a question': 'ಪ್ರಶ್ನೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ', 'How do I take a clear scan?': 'ಸ್ಪಷ್ಟ ಸ್ಕ್ಯಾನ್ ಚಿತ್ರವನ್ನು ಹೇಗೆ ತೆಗೆಯುವುದು?',
-  'Photograph one leaf in even daylight. Fill the frame, focus on the affected area, and include the crop name.': 'ಸಮಪ್ರಮಾಣದ ಹಗಲು ಬೆಳಕಿನಲ್ಲಿ ಒಂದು ಎಲೆಯ ಚಿತ್ರ ತೆಗೆಯಿರಿ. ಚಿತ್ರದಲ್ಲಿ ಎಲೆ ತುಂಬುವಂತೆ ಮಾಡಿ, ಪೀಡಿತ ಭಾಗಕ್ಕೆ ಫೋಕಸ್ ಮಾಡಿ ಮತ್ತು ಬೆಳೆಯ ಹೆಸರನ್ನು ಸೇರಿಸಿ.',
-  'What should I do after an uncertain result?': 'ಅನಿಶ್ಚಿತ ಫಲಿತಾಂಶ ಬಂದರೆ ಏನು ಮಾಡಬೇಕು?',
-  'Retake the photo from a different angle. If symptoms are spreading, note when they began and ask a local agricultural extension service to identify the cause.': 'ಬೇರೆ ಕೋನದಿಂದ ಮತ್ತೆ ಚಿತ್ರ ತೆಗೆಯಿರಿ. ಲಕ್ಷಣಗಳು ಹರಡುತ್ತಿದ್ದರೆ ಅವು ಯಾವಾಗ ಆರಂಭವಾದವು ಎಂದು ದಾಖಲಿಸಿ ಮತ್ತು ಕಾರಣ ತಿಳಿಯಲು ಸ್ಥಳೀಯ ಕೃಷಿ ವಿಸ್ತರಣಾ ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.',
-  'How do I scout after wet weather?': 'ಮಳೆಗಾಲದ ನಂತರ ಹೊಲವನ್ನು ಹೇಗೆ ಪರಿಶೀಲಿಸಬೇಕು?',
-  'Check a few plants across the field and record where symptoms appear. Compare affected and unaffected plants and avoid handling wet foliage.': 'ಹೊಲದ ವಿವಿಧ ಭಾಗಗಳ ಕೆಲವು ಸಸ್ಯಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಲಕ್ಷಣಗಳು ಕಂಡ ಸ್ಥಳವನ್ನು ದಾಖಲಿಸಿ. ಪೀಡಿತ ಮತ್ತು ಆರೋಗ್ಯಕರ ಸಸ್ಯಗಳನ್ನು ಹೋಲಿಸಿ; ಒದ್ದೆಯಾದ ಎಲೆಗಳನ್ನು ಮುಟ್ಟಬೇಡಿ.',
-  'Pick a question to get guidance': 'ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಪ್ರಶ್ನೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
-  'All scans': 'ಎಲ್ಲ ಸ್ಕ್ಯಾನ್‌ಗಳು',
-  'Search by crop or result': 'ಬೆಳೆ ಅಥವಾ ಫಲಿತಾಂಶದ ಮೂಲಕ ಹುಡುಕಿ', 'Score unavailable': 'ಅಂಕ ಲಭ್ಯವಿಲ್ಲ', 'model score': 'ಮಾದರಿಯ ಅಂಕ',
-  'Remove local scan': 'ಸ್ಥಳೀಯ ಸ್ಕ್ಯಾನ್ ತೆಗೆದುಹಾಕಿ', 'Could not remove this scan.': 'ಈ ಸ್ಕ್ಯಾನ್ ತೆಗೆದುಹಾಕಲಾಗಲಿಲ್ಲ.',
-  'This scan is unavailable on this device': 'ಈ ಸಾಧನದಲ್ಲಿ ಈ ಸ್ಕ್ಯಾನ್ ಲಭ್ಯವಿಲ್ಲ', 'No scans match your search': 'ನಿಮ್ಮ ಹುಡುಕಾಟಕ್ಕೆ ಹೊಂದುವ ಸ್ಕ್ಯಾನ್‌ಗಳಿಲ್ಲ',
-  'Use the screening result to prepare for a confirmed diagnosis.': 'ದೃಢೀಕೃತ ರೋಗನಿರ್ಣಯಕ್ಕೆ ಸಿದ್ಧರಾಗಲು ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶ ಬಳಸಿ.',
-  'Before treating a crop': 'ಬೆಳೆಗೆ ಚಿಕಿತ್ಸೆ ನೀಡುವ ಮೊದಲು',
-  'Record the crop, affected area, and when symptoms first appeared.': 'ಬೆಳೆ, ಪೀಡಿತ ಭಾಗ ಮತ್ತು ಲಕ್ಷಣಗಳು ಮೊದಲು ಕಂಡ ಸಮಯವನ್ನು ದಾಖಲಿಸಿ.',
-  'Photograph both sides of a leaf and compare symptoms across several plants.': 'ಎಲೆಯ ಎರಡೂ ಬದಿಗಳನ್ನು ಚಿತ್ರಿಸಿ ಮತ್ತು ಹಲವು ಸಸ್ಯಗಳ ಲಕ್ಷಣಗಳನ್ನು ಹೋಲಿಸಿ.',
-  'Ask your local agricultural extension service to confirm the cause before choosing a treatment.': 'ಚಿಕಿತ್ಸೆ ಆಯ್ಕೆಮಾಡುವ ಮೊದಲು ಕಾರಣ ದೃಢಪಡಿಸಲು ಸ್ಥಳೀಯ ಕೃಷಿ ವಿಸ್ತರಣಾ ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.',
-  'Screen a leaf': 'ಎಲೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ',
-}
-
-type LanguageContextValue = { language: Language; setLanguage: (language: Language) => void; t: (text: string) => string }
-const LanguageContext = createContext<LanguageContextValue | null>(null)
-
-function savedLanguage(): Language {
-  const value = localStorage.getItem(storageKey)
-  return value === 'kn' || value === 'hi' ? value : 'en'
-}
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(savedLanguage)
-  function setLanguage(value: Language) {
-    setLanguageState(value)
-    localStorage.setItem(storageKey, value)
-  }
-  useEffect(() => {
-    document.documentElement.lang = language === 'kn' ? 'kn' : language === 'hi' ? 'hi' : 'en'
-  }, [language])
-  const t = (text: string) => language === 'kn' ? kannada[text] ?? text : text
-  return <LanguageContext.Provider value={{ language, setLanguage, t }}>{children}</LanguageContext.Provider>
-}
-
-export function useLanguage() {
-  const value = useContext(LanguageContext)
-  if (!value) throw new Error('Language provider is missing')
-  return value
-}
+Y��x-���jם��i��+��j[h��ܢ��׾6�:-jZ.����)޳V���'B�7&VFT6��FW�B�W6T6��FW�B�W6TVffV7B�W6U7FFR�g&��w&V7BpЦ���'BG�R�&V7D��FR�g&��w&V7BpРЦW��'BG�R��wVvR�vV�r�v��r�v��pЦ6��7B7F�&vT�W��vf&��f���wVvRpРЦ6��7B���F�&V6�&C�7G&��r�7G&��s���Тt�fW'f�Wrs�~(^+^+.8�)^*�r�t���B66��W"s�t�+�+�8�*�+�8�)^8�*�+�*�+8�r�tגf&�2s�~*�*�8�*�+�8�+.)~+>8r�Тs4Bf�V�Bf�Wrs�s4B+�8�+.*b*�8�)�r�uvVF�W"��FV�ƖvV�6Rs�~+�+^+�*�+�*�*�+�+�+�*N+�r�tF�6V6RG&VF�V�Bs�~+8�)r)�+�)^+�*N8�+�8br�ТtW���&R���FW&7F�fR4Bf&����WB�B�G27&����W2�s�~+�(.+^+�*�+�*N8�*�)R4B+�8�+.*b+^+�*�8�*�+�+�*�*N8�*N8*�8n+>8b+^+.*�)~+>*�8�*�8(^*�8�+^8~+~+�+�+��r�ТtG&rF�&�FFRs�~*N+�+8)~+�+�+.8(�+>8n*�+�++�r�u67&���F�����s�~)�8.*�8�*�+�*+.8+�8�)^8�++�+.8�*�+�*+�r�Тt6Ɩ6���BF�6V�V7Bs�~(n*�8�)^8b*�+�*+.8+�8�+.*b*�+�)~+^*�8�*�8)^8�+.+�)^8�*�+�*+�r�Тt��FW&7F�fR4B��FV��bFV��f&�v�F�6��6V�V7F&�R7&����W2s�~(n*�8�)^8b*�+�**�+�8*n+�*b(n+8*�8n+>8b+^+.*�)~+>+�+8+R*�+�*n++�+�8�+.*b+�(.+^+�*�+�*N8�*�)R4B*�+�*n++�r�ТuF��24B���WB�2���W7G&F�fR��BF�W2��B&W&W6V�B�V7W&VBf&�&�V�F&�W2�"ƗfR7&�6��F�F���2�s�~(�4B+^+�*�8�*�+�+�+^8(�*n+�+�+*>8n)~8b*�+�*N8�+�(~*n8(^+>8n*�+.+�*b+�8�+.*b)~*+�)~+>8(^*^+^+�*�8�)�*�8n+>8b+�8�*^+�*N+�*�*�8�*�8*N8�++�+�8+^8*n+�+.8�+"�r�Тt6Ɩ6����B��F�R4Bf�Wr�"6���6R���R&V��r�B�s�s4B*�8�)�*n+.8�+.+�+8+R+�8�+.*b*�+�)~+^*�8�*�8)^8�+.+�)^8�*�+�*+�(^*^+^+�)^8n+>)~+�*�+^+.*�+^*�8�*�8(n*�8�)^8n*�+�*+��r�Тt�&6�&Bs�~+�*>8�*>+�*�*N8�)�r�ufVvWF&�R&VG2s�~*N+)^+�++�*�8n*8�(�)~+>8r�t6�fW"7&�2s�~)^+^+8�*�8n+>8n)~+>8r�Тtw&VV��W6R&�w2s�~+�+�+�+8*�*�8b+�+�+.8)~+>8r�t�&�WBv&FV�s�~*�+�+8)^)�8�)�8b*N8�)�r�t�W'6W'�s�~+�+�+�*�*+�r�Тu66���7F�'�s�~+�8�)^8�*�+�*�8�(~*N+�+�+�+�r�Тt�f��6R76�7F�Bs�t�*~8�+^*�+�+�+�+�*�)Rr�tf&��ff��6R76�7F�Bs�~*�+�+8�*�8�+^+�*~8�+^*�+�+�+�+�*�)Rr�Тtw&�7V�GW&R&W6�W&6W2s�~)^8>+~+�+�(.*�*�8�*�8.+.)~+>8r�Тt�&�WB��FV�ƖvV�6Rs�~*�+�+8)^)�8�)�8b*�+�+�+�*N+�r�t�&�WBf��FW'2s�~*�+�+8)^)�8�)�8b*�+�+.8�)�+8�(�)~+>8r�Тt6��&R�ff�6����F�&�6W2v�F�F�Rv�fW&��V�B�b��F��5f�"F�R6V�V7FVB7&�6V6���s�~(n*�8�)^8b*�+�*+�*b*�8n+>8b(�*N8+^+�*�(^*~+�)^8>*B*�(.*+�*�8n+.8n)~+>*�8�*�8*�+�+*B+�+8�)^+�+*b�5)�8�*N8b+�8�+.+�+�+��r�Тu&Vg&W6�&�6W2s�~*�8n+.8n)~+>*�8�*�8++�*�8�+8n+n8�*�+�*+�r�t7&�s�~*�8n+>8br�u7FFRs�~++�)�8�*�r�tF�7G&�7Bs�~)�+�+.8�+.8br�Тt��F���&�WBs�~*�(.*+��*�+�+8)^)�8�)�8br�t��f��&�R7FFW2s�~+.*�8�*�+^+�+8+R(�+.8�+.+�++�)�8�*�)~+>8r�Тt��f��&�RF�7G&�7G2s�~+.*�8�*�+^+�+8+R(�+.8�+.+�)�+�+.8�+.8n)~+>8r�t��f��&�R��F�2s�~+.*�8�*�+^+�+8+R(�+.8�+.+�*�(.*+�)~+>8r�Тt�56V6��s�t�5(�*N8r�t�&�WF��r�V"s�~*�+�+8)^)�8�)�8b+^+8�+rr�t��F�&�6Rs�~*�(.*+�*�8n+.8br�Тt�ff�6���5s�~(^*~+�)^8>*B�5r�wV��F�s�~)^8�+^+�(.)�+�+.8�r�u&W�'FVB'&�f�FFRs�~+^+*n+�*�+�*b(n)~*�*�*n+�*�+�(.)Rr�Тu&�vRs�~*�8n+.8b+^8�*�+�*�8�*N+�r�vF�ffW&V�6Rs�~+^8�*�*N8�*�+�+�r�v&V��r�5s�t�5)~+�(.*B)^*+�*�8br�v&�fR�5s�t�5)~+�(.*B+�8n)�8�)�8r�Тt�&�WB&�6R�2&V��r�5�s�~*�+�+8)^)�8�)�8b*�8n+.8b�5)~+�(.*B)^*+�*�8n*�+�*n8b�r�Тt�&�WB&�6R�2B�5�s�~*�+�+8)^)�8�)�8b*�8n+.8b�5)~8b+�*�+^+�)~+�*n8b�r�Тt�&�WB&�6R�2&�fR�5�s�~*�+�+8)^)�8�)�8b*�8n+.8b�5)~+�(.*B+�8n)�8�)�+�)~+�*n8b�r�ТuF�R�FW7B�&�WB&W�'B�2f�"�V&ƖW"'&�f�FFS�6�V6�F�R6�W&6Rf�"�WvW"WFFW2�s�~(~*N8�*N8)�+�*�*�+�+8)^)�8�)�8b+^+*n+�+�+�(.*n+�*�(n)~*�*�*n+�*�+�(.)^*n8�*n+�)~+�*n8c�+�8�+�*�+�+�+�*N+�)~+�)~+�*�8.+.+^*�8�*�8*�++�+n8+.+�+�+��r�Тu&W�'FVB��F��&�6R��7F�'�s�~+^+*n+�*�+�*b+�++�+�++�*�8n+.8b(~*N+�+�+�+�r�Тt��ǒ�ff�6��&V6�&G2&WGW&�VBf�"F��26V�V7F���&R6��v��s�~(�(n*�8�)^8n)~8b(^*~+�)^8>*B*�8.+.*n+�(.*b*�(.*b*n+�)n+.8n)~+>*�8�*�8*�+�*N8�+*N8�++�+�+.+�)~+�*n8b�r�Тt��7F�'�6�'Bv���V"v�V�F�R�ff�6��6�W&6R&WGW&�2�V�F��R&V6�&G2f�"F��2��F��B7&��s�~(�*�(.*+�*�*N8�*N8*�8n+>8n)~8b(^*~+�)^8>*B*�8.+.+^8+�+.+^8*n+�)n+.8n)~+>*�8�*�8*�8*+�*n+�)r(~*N+�+�+�+�*b)�+�+8�)�8�)^+�*>+�+�8*N8�*N*n8b�r�ТtFF6�W&6W2�BWFFRF��Rs�~*8~)�+�*�8.+.)~+>8*�*N8�*N8*�+^8)^+*2+�*�*�r�w&WG&�WfVBs�~*�*8n*b+�*�*�r�Тt�56�W&6Rs�t�5*�8.+"r�t��F�&�6Rs�~+�++�+�++�*�8n+.8br�ТuG'W7FVB��F��w&�7V�GW&R��f�&�F���g&���ff�6��7FF�7F�72��&�WG2�&W6V&6��Bv�fW&��V�B6�W&6W2�s�~(^*~+�)^8>*B(^(.)^+�(^(.+n)~+>8�*�+�+8)^)�8�)�8n)~+>8�+�(.+n8�*~*�8b*�*N8�*N8+�+8�)^+�++�*�8.+.)~+>+�(.*b+]w�m��G����ƭy��+�8�+.)~+>*�8�*�8(�+>+�+�+�+.8�+"r�Тtf&�&V6�&G26�V�B��B&R6fVB��F��2FWf�6R�s�~(�+�+�*~*�*n+.8�+.+�+�8�+.*b*n+�)n+.8n)~+>*�8�*�8(�+>+�+�+.+�)~+.+�+.8�+"�r�ТtvWB7F'FVBv�F�wV�FVBVW7F���2&�WB66���r�Bf�V�B66�WF��r�s�~+�8�)^8�*�+�*�+�(.)~8�*�*N8�*N8+�8�+"*�++�+n8+.*�8n)~8b*�+�+8�)~*n+8�+n+�*B*�8�++n8�*�8n)~+>8�(.*n+�)~8b*�8�++�+(.*�+�+�+��r�Тt6���6RVW7F���s�~*�8�++n8�*�8n*�*�8�*�8(n*�8�)^8n*�+�*+�r�t��rF��F�R6�V"66��s�~+�8�*�+~8�)�+�8�)^8�*�+�*�8�)�+�*N8�++^*�8�*�8+�8~)~8b*N8n)~8n*�8+^8*n8�r�Тu��F�w&���R�Vb��WfV�F�Ɩv�B�f���F�Rg&�R�f�7W2��F�RffV7FVB&V��B��6�VFRF�R7&���R�s�~+�*�*�8�+*�+�*>*b+�)~+.8*�8n+>)^+�*�+.8�+.+�).(.*n8(�+.8n*�)�+�*N8�+*N8n)~8n*�+�++��)�+�*N8�+*n+.8�+.+�(�+.8b*N8(.*�8+^(.*N8b*�+�*+��*�8*+�*B*�+�)~)^8�)^8b*�8�)^+�8�*�+�*+�*�*N8�*N8*�8n+>8n*�+�8n+�+*�8�*�8+�8~++�+�+��r�Тuv�B6��V�B�F�gFW"�V�6W'F��&W7V�C�s�~(^*�+�+n8�)�+�*B*�+.+�*N+�(.+b*�(.*n+8b(�*�8*�+�**�8~)^8�r�Тu&WF�RF�R��F�g&��F�ffW&V�B�v�R��b7��F��2&R7&VF��r���FRv�V�F�W�&Vv��B6���6�w&�7V�GW&�W�FV�6���6W'f�6RF��FV�F�g�F�R6W6R�s�~*�8~+8b)^8�*�*n+�(.*b*�*N8�*N8b)�+�*N8�+*N8n)~8n*�+�++��+.)^8�+~*>)~+>8+�+*8*N8�*N+�*n8�*n+8b(^+^8*�+�+^+�)r(n+(.*�+^+�*n+^8(�(.*n8*n+�)n+.+�+�+�*�*N8�*N8)^+�+*2*N+�+>+�*�+.8+�8�*^+>8*�)^8>+~+�+^+�+�8�*N+*>+�+�8~+^8n*�*�8�*�8+�(.*�+8�)^+�+�+��r�Тt��rF��66�WBgFW"vWBvVF�W#�s�~*�+>8n)~+�+.*b*�(.*N++�8�+.+^*�8�*�8+�8~)~8b*�++�+n8+.+�+�*�8~)^8�r�Тt6�V6�fWr��G27&�72F�Rf�V�B�B&V6�&Bv�W&R7��F��2V"�6��&RffV7FVB�BV�ffV7FVB��G2�Bf��B��FƖ�rvWBf�ƖvR�s�~+�8�+.*b+^+�+^+�*r*�+�)~)~+2)^8n+.+^8+�+�8�*�)~+>*�8�*�8*�++�+n8+.+�+�+�*�*N8�*N8+.)^8�+~*>)~+>8)^(.*+�8�*^+>+^*�8�*�8*n+�)n+.+�+�+��*�8*+�*B*�*N8�*N8(n+8�)~8�*�)^++�+�8�*�)~+>*�8�*�8+�8�+.+�+�+�).*n8�*n8n*�+�*b(�+.8n)~+>*�8�*�8*�8)�8�)�*�8~*+��r�Тu�6�VW7F���F�vWBwV�F�6Rs�~*�+�+8�)~*n+8�+n*�)^8�)^+�)~+�*�8�++n8�*�8n*�*�8�*�8(n*�8�)^8n*�+�*+�r�Тt��66�2s�~(�+.8�+"+�8�)^8�*�+�*�8�(�)~+>8r�Тu6V&6�'�7&��"&W7V�Bs�~*�8n+>8b(^*^+^+�*�+.+�*N+�(.+n*b*�8.+.)R+�8*8)^+�r�u66�&RV�f��&�Rs�~(^(.)R+.*�8�*�+^+�+.8�+"r�v��FV�66�&Rs�~*�+�*n++�*�(^(.)Rr�Тu&V��fR��6�66�s�~+�8�*^+>8*�+�8�)^8�*�+�*�8�*N8n)~8n*n8+�+�)^+�r�t6�V�B��B&V��fRF��266��s�~(�+�8�)^8�*�+�*�8�*N8n)~8n*n8+�+�)^+.+�)~+.+�+.8�+"�r�ТuF��266��2V�f��&�R��F��2FWf�6Rs�~(�+�+�*~*�*n+.8�+.+�(�+�8�)^8�*�+�*�8�+.*�8�*�+^+�+.8�+"r�t��66�2�F6���W"6V&6�s�~*�+�*�8�*�+�8*8)^+�)�)^8�)^8b+�8�(.*n8+R+�8�)^8�*�+�*�8�(�)~+>+�+.8�+"r�ТuW6RF�R67&VV��r&W7V�BF�&W&Rf�"6��f�&�VBF�v��6�2�s�~*n8>*.8)^8>*B+8�)~*�+�+8�*>*�)^8�)^8b+�+�*n8�*~++�)~+.8*�+8)^8�+~8n*�*�+.+�*N+�(.+b*�+>+�+��r�Тt&Vf�&RG&VF��r7&�s�~*�8n+>8n)~8b)�+�)^+�*N8�+�8b*�8*8+R*�8�*n+.8r�Тu&V6�&BF�R7&��ffV7FVB&V��Bv�V�7��F��2f�'7BV&VB�s�~*�8n+>8b�*�8*+�*B*�+�)r*�*N8�*N8+.)^8�+~*>)~+>8*�8�*n+.8)^(.*+�*�*�+^*�8�*�8*n+�)n+.+�+�+��r�Тu��F�w&�&�F�6�FW2�b�Vb�B6��&R7��F��27&�726WfW&���G2�s�~(�+.8n*�(�+*8"*�*n+�)~+>*�8�*�8)�+�*N8�++�+�+�*�*N8�*N8+�+.+^8+�+�8�*�)~+2+.)^8�+~*>)~+>*�8�*�8+�8�+.+�+�+��r�Тt6���W"��6�w&�7V�GW&�W�FV�6���6W'f�6RF�6��f�&�F�R6W6R&Vf�&R6���6��rG&VF�V�B�s�~)�+�)^+�*N8�+�8b(n*�8�)^8n*�+�*8+R*�8�*n+.8)^+�+*2*n8>*.*�*+�+�+.8+�8�*^+>8*�)^8>+~+�+^+�+�8�*N+*>+�+�8~+^8n*�*�8�*�8+�(.*�+8�)^+�+�+��r�Тu67&VV��Vbs�~(�+.8n*�*�8�*�8*�+8)^8�+~+�+�+�r�Ч�РЧG�R��wVvT6��FW�Ef�VR����wVvS���wVvS�6WD��wVvS����wVvS���wVvR���f��C�C��FW�C�7G&��r���7G&��r�Ц6��7B��wVvT6��FW�B�7&VFT6��FW�C���wVvT6��FW�Ef�VR��V����V�РЦgV�7F���6fVD��wVvR�����wVvR�Т6��7Bf�VR���6�7F�&vR�vWD�FV҇7F�&vT�W��Т&WGW&�f�VR���v��r��f�VR���v��r�f�VR�vV�pЧ�РЦW��'BgV�7F�����wVvU&�f�FW"��6���G&V�Ӣ�6���G&V�&V7D��FRҒ�Т6��7B���wVvR�6WD��wVvU7FFU��W6U7FFS���wVvS�6fVD��wVvR�ТgV�7F���6WD��wVvR�f�VS���wVvR��Т6WD��wVvU7FFR�f�VR�Т��6�7F�&vR�6WD�FV҇7F�&vT�W��f�VR�Т�ТW6TVffV7B������ТF�7V�V�B�F�7V�V�DV�V�V�B���r���wVvR���v��r�v��r���wVvR���v��r�v��r�vV�pТ�����wVvUҐТ6��7BB��FW�C�7G&��r�����wVvR���v��r����F�FW�E���FW�B�FW�@Т&WGW&����wVvT6��FW�B�&�f�FW"f�VS׷���wVvR�6WD��wVvR�B���6���G&V������wVvT6��FW�B�&�f�FW#�Ч�РЦW��'BgV�7F���W6T��wVvR���Т6��7Bf�VR�W6T6��FW�B���wVvT6��FW�B�Т�b�f�VR�F�&�r�WrW'&�"�t��wVvR&�f�FW"�2֗76��rr�Т&WGW&�f�VPЧ��

@@ -1,4 +1,4 @@
-import { BookOpen, Box, CloudSun, History, LayoutDashboard, Map, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, ScanLine, ShieldPlus, TrendingUp } from 'lucide-react'
+import { BookOpen, Box, CloudSun, History, LayoutDashboard, Map, Menu, PanelLeftClose, PanelLeftOpen, ScanLine, ShieldPlus, TrendingUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Brand } from './ui'
@@ -7,7 +7,7 @@ import { useLanguage } from '../i18n'
 const links = [
   ['Overview', '', LayoutDashboard], ['AI Plant Scanner', 'scanner', ScanLine],
   ['My Farms', 'farms', Map], ['3D Field View', 'field', Box], ['Weather Intelligence', 'weather', CloudSun],
-  ['Disease Treatment', 'treatments', ShieldPlus], ['Farming Assistant', 'assistant', MessageCircle],
+  ['Disease Treatment', 'treatments', ShieldPlus],
   ['Agriculture Resources', 'resources', BookOpen],
   ['Market Intelligence', 'market', TrendingUp],
   ['Scan History', 'history', History],

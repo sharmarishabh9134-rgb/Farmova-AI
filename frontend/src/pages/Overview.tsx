@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, CloudSun, Leaf, Map, ScanLine, ShieldPlus, Sprout, TrendingUp } from 'lucide-react'
+import { ArrowUpRight, BookOpen, CloudSun, Leaf, Map, ScanLine, ShieldPlus, TrendingUp } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n'
 
@@ -7,7 +7,6 @@ const shortcuts = [
   { Icon: Map, title: 'My Farms', detail: 'Keep farm notes on this device.', to: '/app/farms' },
   { Icon: CloudSun, title: 'Weather Intelligence', detail: 'Check the forecast for any city or your location.', to: '/app/weather' },
   { Icon: ShieldPlus, title: 'Disease Treatment', detail: 'Browse reviewed disease guidance and safety notes.', to: '/app/treatments' },
-  { Icon: Sprout, title: 'Farming Assistant', detail: 'Get quick guidance for scanning and field scouting.', to: '/app/assistant' },
   { Icon: BookOpen, title: 'Agriculture Resources', detail: 'Visit official agriculture information sources.', to: '/app/resources' },
   { Icon: TrendingUp, title: 'Market Intelligence', detail: 'Explore historical MSP and available mandi prices.', to: '/app/market' },
 ]

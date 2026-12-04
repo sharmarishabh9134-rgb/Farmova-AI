@@ -12,7 +12,6 @@ const Scanner = lazy(() => import('./pages/Scanner'))
 const Field = lazy(() => import('./pages/Field'))
 const Weather = lazy(() => import('./pages/WeatherPage'))
 const Treatments = lazy(() => import('./pages/Treatments'))
-const Assistant = lazy(() => import('./pages/Assistant'))
 const Resources = lazy(() => import('./pages/Resources'))
 const Market = lazy(() => import('./pages/Market'))
 const LocalTools = lazy(() => import('./pages/LocalTools'))
@@ -30,7 +29,7 @@ function App() {
     <Route path="/app" element={<Shell />}>
       <Route index element={<Overview />} /><Route path="scanner" element={<Scanner />} /><Route path="farms" element={<LocalTools mode="farms" />} />
       <Route path="field" element={<Field />} /><Route path="weather" element={<Weather />} /><Route path="treatments" element={<Treatments />} />
-      <Route path="assistant" element={<Assistant />} /><Route path="history" element={<LocalTools mode="history" />} /><Route path="history/:scanId" element={<LocalTools mode="history" />} />
+      <Route path="history" element={<LocalTools mode="history" />} /><Route path="history/:scanId" element={<LocalTools mode="history" />} />
       <Route path="resources" element={<Resources />} />
       <Route path="market" element={<Market />} />
       <Route path="*" element={<Empty title="Workspace page not found" action={<Link to="/app">Back to overview</Link>} />} />
